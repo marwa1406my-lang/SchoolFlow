@@ -5,9 +5,3 @@ body[dir="ltr"]{font-family:"Poppins","Tajawal",sans-serif}body[dir="ltr"] .side
 @media(max-width:1050px){.main-content{padding:0 24px}.sidebar{width:225px}.stats-grid{grid-template-columns:repeat(2,1fr)}.dashboard-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:760px){.sidebar{position:fixed;top:0;bottom:0;right:0;transform:translateX(105%);transition:.25s;box-shadow:-10px 0 30px #29223a14;width:270px}.sidebar.open{transform:translateX(0)}body[dir="ltr"] .sidebar{right:auto;left:0;transform:translateX(-105%)}body[dir="ltr"] .sidebar.open{transform:translateX(0)}.main-content{padding:0 16px}.topbar{height:68px}.menu-toggle{display:block}.breadcrumb{margin-left:auto}.today-label{display:none}.top-actions{gap:8px}.welcome-banner{padding:22px;min-height:155px}.welcome-banner h1{font-size:23px}.welcome-art{width:100px}.art-book{font-size:55px}.dashboard-grid{grid-template-columns:1fr}.stats-grid{gap:10px}.stat-card{min-height:120px;padding:14px}.page-heading{align-items:flex-start}.page-heading h1{font-size:23px}.page-heading .primary-btn{padding:10px 12px;font-size:11px}.toolbar{flex-wrap:wrap}.search-wrap{flex-basis:100%}.toolbar select{flex:1}.session-grid{grid-template-columns:1fr}.deadline-summary{gap:8px}.deadline-summary article{padding:12px}.deadline-summary strong{font-size:20px}}
 @media(max-width:420px){.main-content{padding:0 12px}.stats-grid{gap:8px}.stat-card strong{font-size:24px}.welcome-banner p{max-width:230px;line-height:1.7}.welcome-art{display:none}.task-meta .priority-pill{display:none}.form-row{grid-template-columns:1fr;gap:0}.deadline-summary span{font-size:10px}.deadline-date{font-size:9px}.modal{padding:19px}}
-.brand-logo {
-    width: 44px;
-    height: 44px;
-    object-fit: contain;
-    flex-shrink: 0;
-}
