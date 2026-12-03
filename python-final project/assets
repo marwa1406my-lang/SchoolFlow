@@ -1,0 +1,11 @@
+SchoolFlow/
+│
+├── index.html
+├── style.css
+├── script.js
+├── database.sql
+├── app.py
+│
+└── assets/
+    ├── logo.png
+    └── favicon.png
