@@ -29,8 +29,8 @@
   let toastTimer;
 
   const translations = {
-    ar:{dashboard:"لوحة التحكم",tasks:"مهامي",schedule:"جدول المذاكرة",deadlines:"المواعيد النهائية",welcome:"صباح الإنجاز! ✨",welcome2:"مساحة هادئة لإنجاز أكبر",search:"ابحثي عن مهمة أو مادة...",all:"كل المهام",pending:"غير مكتملة",completed:"مكتملة",overdue:"متأخرة",add:"＋ مهمة جديدة"},
-    en:{dashboard:"Dashboard",tasks:"My Tasks",schedule:"Study Schedule",deadlines:"Deadlines",welcome:"A productive day! ✨",welcome2:"A calm space to get more done",search:"Search tasks or subjects...",all:"All tasks",pending:"Pending",completed:"Completed",overdue:"Overdue",add:"＋ New task"}
+    ar:{dashboard:"لوحة التحكم",tasks:"مهامي",schedule:"جدول المذاكرة",deadlines:"المواعيد النهائية",welcome:"صباح الإنجاز! ✨",welcome2:"مساحة هادئة لإنجاز أكبر",search:"ابحثي عن مهمة أو مادة...",all:"كل المهام",pending:"غير مكتملة",completed:"مكتملة",overdue:"متأخرة",add:"＋ مهمة جديدة",resources: "مصادر التعلم"},
+    en:{dashboard:"Dashboard",tasks:"My Tasks",schedule:"Study Schedule",deadlines:"Deadlines",welcome:"A productive day! ✨",welcome2:"A calm space to get more done",search:"Search tasks or subjects...",all:"All tasks",pending:"Pending",completed:"Completed",overdue:"Overdue",add:"＋ New task",resources:"Smart Learning Resources"}
   };
   const save = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   const escapeHTML = (str="") => String(str).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -44,7 +44,7 @@
   function notify(message){const el=$("#toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2600);}
   function openModal(id){const el=$("#"+id);el.classList.add("open");el.setAttribute("aria-hidden","false");const focus=el.querySelector("input:not([type=hidden])");if(focus)setTimeout(()=>focus.focus(),80);}
   function closeModal(id){const el=$("#"+id);el.classList.remove("open");el.setAttribute("aria-hidden","true");}
-  function setView(name){$$(".view").forEach(v=>v.classList.toggle("active",v.id===`${name}View`));$$(".nav-link[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===name));$("#currentSection").textContent=translations[language][name];$("#sidebar").classList.remove("open");if(name==="tasks")renderTasks();if(name==="schedule")renderSessions();if(name==="deadlines")renderDeadlines();window.scrollTo({top:0,behavior:"smooth"});}
+  function setView(name){$$(".view").forEach(v=>v.classList.toggle("active",v.id===`${name}View`));$$(".nav-link[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===name));$("#currentSection").textContent=translations[language][name];$("#sidebar").classList.remove("open");if(name==="tasks")renderTasks();if(name==="schedule")renderSessions();if(name==="deadlines")renderDeadlines();if(name==="resources")renderResources();window.scrollTo({top:0,behavior:"smooth"});}
   function taskCard(t,full=false){
     const dueText=isOverdue(t)?(language==="ar"?"متأخرة":"Overdue"):formatDate(t.due);
     return `<article class="task-row ${t.completed?"is-done":""}">
@@ -85,6 +85,239 @@
     $("#deadlineSummary").innerHTML=`<article><strong>${pending}</strong><span>مواعيد قادمة</span></article><article><strong>${overdue}</strong><span>مهام متأخرة</span></article><article><strong>${done}</strong><span>مهام مكتملة</span></article>`;
     $("#allDeadlinesList").innerHTML=all.length?all.map(t=>`<div class="timeline-row ${t.completed?"done":isOverdue(t)?"overdue":""}"><span class="timeline-marker"></span><div class="timeline-main"><strong>${escapeHTML(t.title)}</strong><small>${escapeHTML(t.subject)} · ${priorityLabel(t.priority)}</small></div><span class="timeline-date">${formatDate(t.due)} ${t.completed?"✓":isOverdue(t)?"· متأخرة":""}</span></div>`).join(""):`<div class="empty-state">أضيفي مهامًا مع تواريخ تسليمها لتظهر هنا.</div>`;
   }
+  // =====================================
+// Smart Learning Resources
+// =====================================
+
+function renderResources(){
+
+  const select=$("#resourcesTaskSelect");
+  const oldValue=select.value;
+
+  const availableTasks=state.tasks;
+
+  select.innerHTML=`
+    <option value="">${language==="ar"?"اختاري مهمة من قائمتك":"Choose a task"}</option>
+    ${availableTasks.map(t=>`
+      <option value="${escapeHTML(t.id)}">
+        ${escapeHTML(t.title)} — ${escapeHTML(t.subject)}
+      </option>
+    `).join("")}
+  `;
+
+  if(availableTasks.some(t=>t.id===oldValue)){
+    select.value=oldValue;
+  }
+
+  if(!availableTasks.length){
+    $("#resourceResult").innerHTML=`
+      <div class="empty-state">
+        ${language==="ar"
+          ?"لا توجد مهام حتى الآن. أضيفي مهمة أولًا."
+          :"No tasks yet. Add a task first."}
+      </div>
+    `;
+  }
+}
+
+function identifyAssignmentType(title){
+
+  const types={
+    Research:[
+      "بحث","تقرير","مقال","research","report","essay"
+    ],
+
+    ProblemSolving:[
+      "حل","مسائل","تمارين","معادلات","احسب",
+      "solve","problems","equations","calculate"
+    ],
+
+    Explanation:[
+      "اشرح","شرح","عرف","فسر",
+      "explain","define","describe"
+    ],
+
+    Summary:[
+      "لخص","ملخص","تلخيص",
+      "summary","summarize"
+    ],
+
+    Practical:[
+      "تجربة","مشروع","تطبيق",
+      "experiment","project","practical"
+    ],
+
+    Comparison:[
+      "قارن","مقارنة","الفرق بين",
+      "compare","comparison","difference"
+    ]
+  };
+
+  for(const type in types){
+    for(const keyword of types[type]){
+      if(title.includes(keyword)){
+        return type;
+      }
+    }
+  }
+
+  return "General";
+}
+
+function generateResources(){
+
+  const taskId=$("#resourcesTaskSelect").value;
+
+  if(!taskId){
+    notify(language==="ar"
+      ?"اختاري مهمة أولًا."
+      :"Please choose a task first."
+    );
+    return;
+  }
+
+  const task=state.tasks.find(t=>t.id===taskId);
+
+  if(!task)return;
+
+  const title=task.title.toLowerCase();
+  const subject=task.subject;
+
+  const type=identifyAssignmentType(title);
+
+  const descriptions={
+    ar:{
+      Research:{
+        name:"بحث وكتابة",
+        description:"ابدئي بمراجع تعليمية موثوقة، واجمعي المعلومات الأساسية قبل كتابة تقريرك."
+      },
+      ProblemSolving:{
+        name:"حل المسائل والتدريبات",
+        description:"ابحثي عن شروحات خطوة بخطوة وأمثلة محلولة، ثم تدربي على مسائل مشابهة."
+      },
+      Explanation:{
+        name:"الفهم والشرح",
+        description:"استعيني بشرح الدرس ومقاطع تعليمية تساعدك على فهم المفاهيم."
+      },
+      Summary:{
+        name:"التلخيص والمراجعة",
+        description:"استخدمي الملخصات والمراجعات المنظمة لتحديد أهم الأفكار."
+      },
+      Practical:{
+        name:"التعلّم التطبيقي",
+        description:"شاهدي الشروحات العملية والتجارب التعليمية لفهم خطوات المشروع."
+      },
+      Comparison:{
+        name:"المقارنة والتحليل",
+        description:"ابحثي عن شروحات المقارنة والجداول التي توضح أوجه التشابه والاختلاف."
+      },
+      General:{
+        name:"التعلّم العام",
+        description:"ابدئي بشرح الموضوع الأساسي، ثم انتقلي إلى أمثلة وتدريبات مرتبطة بواجبك."
+      }
+    },
+
+    en:{
+      Research:{
+        name:"Research and Writing",
+        description:"Explore reliable educational references and collect key information before writing."
+      },
+      ProblemSolving:{
+        name:"Problem Solving",
+        description:"Find step-by-step explanations and solved examples, then practise similar questions."
+      },
+      Explanation:{
+        name:"Learning and Explanation",
+        description:"Explore lesson explanations and educational videos to understand key concepts."
+      },
+      Summary:{
+        name:"Summarizing and Revision",
+        description:"Use organized summaries and revision materials to identify the main ideas."
+      },
+      Practical:{
+        name:"Practical Learning",
+        description:"Explore demonstrations and educational experiments related to your project."
+      },
+      Comparison:{
+        name:"Comparison and Analysis",
+        description:"Look for comparison explanations and tables showing similarities and differences."
+      },
+      General:{
+        name:"General Learning",
+        description:"Start with an explanation of the topic, then explore related examples and exercises."
+      }
+    }
+  };
+
+  const info=descriptions[language][type];
+
+  const query=encodeURIComponent(subject+" "+task.title);
+
+  const extraWord=language==="ar"?"شرح":"explanation";
+
+  const links=[
+    {
+      title:language==="ar"?"فيديوهات تعليمية":"Educational Videos",
+      description:language==="ar"
+        ?"شروحات مرئية مرتبطة بعنوان واجبك."
+        :"Videos related to your assignment topic.",
+      url:"https://www.youtube.com/results?search_query="+query
+    },
+    {
+      title:language==="ar"?"شرح ومراجع إضافية":"Additional Explanations",
+      description:language==="ar"
+        ?"ابحثي عن شروحات ومعلومات حول موضوع المهمة."
+        :"Find explanations and information about your task.",
+      url:"https://www.google.com/search?q="+query+"+"+extraWord
+    },
+    {
+      title:language==="ar"?"مصادر عين التعليمية":"IEN Educational Portal",
+      description:language==="ar"
+        ?"بوابة تعليمية سعودية للاستفادة من المحتوى التعليمي."
+        :"A Saudi educational portal for learning materials.",
+      url:"https://ien.edu.sa/"
+    }
+  ];
+
+  $("#resourceResult").innerHTML=`
+    <div class="resource-type">
+      <span class="eyebrow">
+        ${language==="ar"?"نوع المساعدة المقترح":"Suggested Learning Type"}
+      </span>
+
+      <h3>${info.name}</h3>
+
+      <p>${info.description}</p>
+
+      <p>
+        <strong>${language==="ar"?"المادة:":"Subject:"}</strong>
+        ${escapeHTML(subject)}
+      </p>
+
+      <p>
+        <strong>${language==="ar"?"المهمة:":"Assignment:"}</strong>
+        ${escapeHTML(task.title)}
+      </p>
+    </div>
+
+    <div class="resource-links">
+      ${links.map(link=>`
+        <article class="resource-card">
+          <h3>${link.title}</h3>
+          <p>${link.description}</p>
+          <a href="${link.url}" target="_blank" rel="noopener noreferrer">
+            ${language==="ar"?"استكشاف المصدر ←":"Explore Resource →"}
+          </a>
+        </article>
+      `).join("")}
+    </div>
+  `;
+
+  notify(language==="ar"
+    ?"تم إعداد المصادر المقترحة بنجاح ✨"
+    :"Learning resources are ready ✨"
+  );
+}
   function renderAll(){renderDashboard();renderTasks();renderSessions();renderDeadlines();}
   function refreshSubjectControls(){
     $("#taskSubject").innerHTML=subjectOptions();$("#sessionSubject").innerHTML=subjectOptions();
@@ -145,5 +378,5 @@
     notify(language==="ar"?"تم التبديل إلى العربية":"Switched to English");
   });
   $("#todayLabel").textContent=new Intl.DateTimeFormat("ar-SA",{weekday:"long",day:"numeric",month:"long"}).format(new Date());
-  refreshSubjectControls();renderProfile();renderAll();
+  refreshSubjectControls();renderProfile();renderAll();$("#generateResourcesBtn").addEventListener("click",generateResources);
 })();

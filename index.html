@@ -30,6 +30,9 @@
         <button class="nav-link" data-view="tasks"><span>☷</span> مهامي <b class="nav-count" id="navTaskCount">0</b></button>
         <button class="nav-link" data-view="schedule"><span>▦</span> جدول المذاكرة</button>
         <button class="nav-link" data-view="deadlines"><span>◷</span> المواعيد النهائية</button>
+        <button class="nav-link" data-view="resources">
+  <span>✦</span> مصادر التعلّم الذكية
+</button>
       </nav>
       <div class="sidebar-bottom">
         <div class="tip-card"><span>✦</span><strong>خطوة صغيرة كل يوم</strong><p>الإنجاز الكبير يبدأ بمهمة واحدة.</p></div>
@@ -104,7 +107,44 @@
       <footer class="footer">صُنع لتنظيم يومك الدراسي <span>✦</span> SchoolFlow</footer>
     </main>
   </div>
+<section class="view" id="resourcesView">
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">تعلّمي بذكاء</span>
+      <h1>مصادر التعلّم الذكية</h1>
+      <p>اكتشفي مصادر تساعدك على فهم واجباتك وإنجازها.</p>
+    </div>
+  </div>
 
+  <div class="panel resources-panel">
+    <div class="panel-heading">
+      <div>
+        <span class="eyebrow">اقتراحات تناسب واجبك</span>
+        <h2>اختاري المهمة</h2>
+        <p class="muted">سنستخدم عنوان المهمة والمادة لتحديد المصادر المناسبة.</p>
+      </div>
+      <span class="soft-tag">SMART FEATURE ✦</span>
+    </div>
+
+    <label class="resource-label" for="resourcesTaskSelect">
+      المهمة الدراسية
+    </label>
+
+    <select id="resourcesTaskSelect" class="resource-select">
+      <option value="">اختاري مهمة من قائمتك</option>
+    </select>
+
+    <button class="primary-btn resource-generate" id="generateResourcesBtn">
+      ✦ اقتراح مصادر التعلّم
+    </button>
+
+    <div id="resourceResult" class="resource-result">
+      <div class="empty-state">
+        اختاري إحدى مهامك لعرض المصادر التعليمية المقترحة.
+      </div>
+    </div>
+  </div>
+</section>
   <div class="modal-backdrop" id="taskModal" aria-hidden="true"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
     <div class="modal-heading"><div><span class="eyebrow">خطوة جديدة نحو الإنجاز</span><h2 id="taskModalTitle">إضافة مهمة</h2></div><button class="icon-btn close-modal" data-close="taskModal" aria-label="إغلاق">×</button></div>
     <form id="taskForm"><input type="hidden" id="taskId"><label>اسم المهمة<input id="taskTitle" required maxlength="90" placeholder="مثال: حل واجب الرياضيات"></label>
