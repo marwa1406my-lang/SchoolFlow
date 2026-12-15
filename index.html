@@ -160,6 +160,96 @@
           </article>
         </div>
 
+        <!-- NEW: Smart Academic Planning Engine -->
+        <section class="planning-overview" id="planningOverview">
+
+          <div class="planning-title">
+            <div>
+              <span class="eyebrow">SMART ACADEMIC PLANNING</span>
+              <h2>تحليل عبء الدراسة</h2>
+              <p>افهمي حجم مهامك القادمة قبل توزيع وقتك.</p>
+            </div>
+
+            <span class="planning-badge">تحليل تلقائي</span>
+          </div>
+
+          <div class="planning-metrics">
+
+            <article class="planning-metric">
+              <span>الوقت المتوقع هذا الأسبوع</span>
+              <strong id="weeklyWorkload">0 س</strong>
+              <small id="weeklyTaskCount">0 مهام غير مكتملة</small>
+            </article>
+
+            <article class="planning-metric">
+              <span>أكثر يوم ازدحامًا</span>
+              <strong id="busiestDay">—</strong>
+              <small id="busiestDayLoad">لا توجد بيانات كافية</small>
+            </article>
+
+            <article class="planning-metric">
+              <span>المواعيد المتقاربة</span>
+              <strong id="deadlineConflicts">0</strong>
+              <small>أيام لديها مهمتان أو أكثر</small>
+            </article>
+
+            <article class="planning-metric pressure-metric">
+              <span>مؤشر عبء الدراسة</span>
+              <strong id="academicPressure">0%</strong>
+
+              <div class="pressure-track">
+                <span id="pressureBar"></span>
+              </div>
+
+              <small id="pressureDescription">بانتظار بيانات المهام</small>
+            </article>
+
+          </div>
+
+          <div class="planning-charts">
+
+            <article class="planning-chart-card">
+              <div class="chart-heading">
+                <div>
+                  <h3>عبء المهام خلال الأيام السبعة القادمة</h3>
+                  <p>الوقت المتوقع لإنجاز المهام حسب موعد التسليم</p>
+                </div>
+
+                <span class="chart-unit">بالدقائق</span>
+              </div>
+
+              <div
+                id="weeklyWorkloadChart"
+                class="workload-chart"
+                aria-label="مخطط عبء المهام الأسبوعي"
+              ></div>
+            </article>
+
+            <article class="planning-chart-card">
+              <div class="chart-heading">
+                <div>
+                  <h3>توزيع المهام حسب المادة</h3>
+                  <p>عدد المهام غير المكتملة في كل مادة</p>
+                </div>
+              </div>
+
+              <div
+                id="subjectWorkloadChart"
+                class="subject-chart"
+                aria-label="مخطط توزيع المهام حسب المادة"
+              ></div>
+            </article>
+
+          </div>
+
+          <div class="planning-insight" id="planningInsight">
+            <span>✦</span>
+            <p>ستظهر هنا ملاحظات ذكية عن توزيع مهامك بعد إضافة البيانات.</p>
+          </div>
+
+        </section>
+        <!-- END: Smart Academic Planning Engine -->
+
         <div class="dashboard-grid">
 
           <section class="panel priority-panel">
@@ -168,6 +258,7 @@
                 <span class="eyebrow">ابدئي بالأهم</span>
                 <h2>تحتاج انتباهك</h2>
               </div>
+
               <button class="text-btn" data-go="tasks">عرض كل المهام ←</button>
             </div>
 
@@ -180,6 +271,7 @@
                 <span class="eyebrow">تقدمك الدراسي</span>
                 <h2>إنجاز المهام</h2>
               </div>
+
               <span class="soft-tag">هذا الإجمالي</span>
             </div>
 
@@ -211,6 +303,7 @@
                 <span class="eyebrow">نظّمي وقتك</span>
                 <h2>جلسات المذاكرة القادمة</h2>
               </div>
+
               <button class="text-btn" data-go="schedule">الجدول ←</button>
             </div>
 
@@ -223,6 +316,7 @@
                 <span class="eyebrow">لا يفوتك موعد</span>
                 <h2>أقرب المواعيد</h2>
               </div>
+
               <button class="text-btn" data-go="deadlines">التفاصيل ←</button>
             </div>
 
@@ -250,6 +344,7 @@
         <div class="toolbar">
           <div class="search-wrap">
             <span>⌕</span>
+
             <input
               id="taskSearch"
               type="search"
@@ -452,6 +547,29 @@
             </select>
           </label>
         </div>
+
+        <!-- NEW: Estimated Task Duration -->
+        <label>
+          الوقت المتوقع لإنجاز المهمة
+
+          <div class="duration-input">
+            <input
+              id="taskDuration"
+              type="number"
+              min="5"
+              max="1440"
+              step="5"
+              value="45"
+              required
+            >
+            <span>دقيقة</span>
+          </div>
+
+          <small class="field-hint">
+            قدّري الوقت الذي تتوقعين أن تحتاجيه لإنجاز المهمة.
+          </small>
+        </label>
+        <!-- END: Estimated Task Duration -->
 
         <label>
           ملاحظات <span class="optional">(اختياري)</span>
