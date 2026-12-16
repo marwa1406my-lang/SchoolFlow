@@ -1,15 +1,8 @@
-
-/* SchoolFlow — Smart School Organizer
-   Improved academic planning and adaptive assistant.
+/* SchoolFlow front-end logic.
    Data is stored locally in this browser only.
 */
-
 (() => {
   "use strict";
-
-  // =====================================
-  // SELECTORS AND CONSTANTS
-  // =====================================
 
   const $ = (selector) => document.querySelector(selector);
   const $$ = (selector) => [...document.querySelectorAll(selector)];
@@ -44,14 +37,7 @@
     "#c6c1ce"
   ];
 
-  let language = "ar";
-  let toastTimer;
-  let state;
-
-  // =====================================
-  // DATE HELPERS
-  // =====================================
-
+  // Local date helpers
   const localDate = (date = new Date()) => {
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -62,46 +48,18 @@
 
   const today = () => localDate();
 
-  const datePlus = (days) => {
-    const date = new Date();
-    date.setDate(date.getDate() + days);
-    return localDate(date);
-  };
-
-  const daysUntil = (date) => {
-    if (!date) return Infinity;
-
-    const target = new Date(`${date}T00:00:00`);
-    const current = new Date(`${today()}T00:00:00`);
-
-    return Math.round((target - current) / 86400000);
-  };
-
-  const formatDate = (value) => {
-    if (!value) return "—";
-
-    return new Intl.DateTimeFormat(
-      language === "ar" ? "ar-SA" : "en-US",
-      {
-        day: "numeric",
-        month: "short",
-        year: "numeric"
-      }
-    ).format(new Date(`${value}T12:00:00`));
+  const datePlus = (n) => {
+    const d = new Date();
+    d.setDate(d.getDate() + n);
+    return localDate(d);
   };
 
   const uid = () =>
-    (
-      window.crypto &&
-      typeof window.crypto.randomUUID === "function"
-    )
-      ? window.crypto.randomUUID()
-      : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    (crypto.randomUUID
+      ? crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(16).slice(2)}`);
 
-  // =====================================
-  // DEFAULT DATA
-  // =====================================
-
+  // Default duration according to task type
   function defaultDuration(type) {
     const durations = {
       "واجب": 45,
@@ -114,170 +72,125 @@
     return durations[type] || 45;
   }
 
-  function seed() {
-    return {
-      profile: "اكتبي اسمك هنا",
+  const seed = () => ({
+    profile: "اكتبي اسمك هنا",
 
-      tasks: [
-        {
-          id: uid(),
-          title: "مراجعة قوانين الحركة",
-          subject: "الفيزياء",
-          due: datePlus(1),
-          priority: "high",
-          type: "مراجعة",
-          estimatedMinutes: 30,
-          notes: "حل أمثلة الكتاب",
-          completed: false,
-          created: Date.now()
-        },
-        {
-          id: uid(),
-          title: "إنهاء ورقة عمل المعادلات",
-          subject: "الرياضيات",
-          due: datePlus(2),
-          priority: "medium",
-          type: "واجب",
-          estimatedMinutes: 45,
-          notes: "",
-          completed: false,
-          created: Date.now()
-        },
-        {
-          id: uid(),
-          title: "قراءة درس الوراثة",
-          subject: "الأحياء",
-          due: datePlus(4),
-          priority: "low",
-          type: "واجب",
-          estimatedMinutes: 45,
-          notes: "",
-          completed: true,
-          created: Date.now()
-        }
-      ],
-
-      sessions: [
-        {
-          id: uid(),
-          title: "مراجعة قوانين الحركة",
-          subject: "الفيزياء",
-          date: today(),
-          start: "16:00",
-          end: "16:45"
-        },
-        {
-          id: uid(),
-          title: "تدريب على المعادلات",
-          subject: "الرياضيات",
-          date: datePlus(1),
-          start: "17:00",
-          end: "18:00"
-        }
-      ],
-
-      adaptive: {
-        actualDurations: {},
-        dependencies: {},
-        lastPlan: [],
-        lastReminderDate: ""
+    tasks: [
+      {
+        id: uid(),
+        title: "مراجعة قوانين الحركة",
+        subject: "الفيزياء",
+        due: datePlus(1),
+        priority: "high",
+        type: "مراجعة",
+        estimatedMinutes: 30,
+        notes: "حل أمثلة الكتاب",
+        completed: false,
+        created: Date.now()
+      },
+      {
+        id: uid(),
+        title: "إنهاء ورقة عمل المعادلات",
+        subject: "الرياضيات",
+        due: datePlus(2),
+        priority: "medium",
+        type: "واجب",
+        estimatedMinutes: 45,
+        notes: "",
+        completed: false,
+        created: Date.now()
+      },
+      {
+        id: uid(),
+        title: "قراءة درس الوراثة",
+        subject: "الأحياء",
+        due: datePlus(4),
+        priority: "low",
+        type: "واجب",
+        estimatedMinutes: 45,
+        notes: "",
+        completed: true,
+        created: Date.now()
       }
-    };
-  }
+    ],
 
-  // =====================================
-  // LOAD AND MIGRATE DATA
-  // =====================================
+    sessions: [
+      {
+        id: uid(),
+        title: "مراجعة قوانين الحركة",
+        subject: "الفيزياء",
+        date: today(),
+        start: "16:00",
+        end: "16:45"
+      },
+      {
+        id: uid(),
+        title: "تدريب على المعادلات",
+        subject: "الرياضيات",
+        date: datePlus(1),
+        start: "17:00",
+        end: "18:00"
+      }
+    ]
+  });
+
+  let state;
 
   try {
     state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || seed();
-  } catch (error) {
-    console.warn("SchoolFlow data could not be loaded:", error);
+  } catch {
     state = seed();
   }
 
-  if (
-    !state ||
-    !Array.isArray(state.tasks) ||
-    !Array.isArray(state.sessions)
-  ) {
+  if (!Array.isArray(state.tasks) || !Array.isArray(state.sessions)) {
     state = seed();
   }
 
+  // Migrate existing tasks without losing their data
   let migrationNeeded = false;
+
+  state.tasks = state.tasks.map(task => {
+    if (
+      typeof task.estimatedMinutes !== "number" ||
+      !Number.isFinite(task.estimatedMinutes)
+    ) {
+      migrationNeeded = true;
+
+      return {
+        ...task,
+        estimatedMinutes: defaultDuration(task.type)
+      };
+    }
+
+    return task;
+  });
 
   if (!state.profile) {
     state.profile = "طالبة";
     migrationNeeded = true;
   }
 
-  if (!state.adaptive || typeof state.adaptive !== "object") {
-    state.adaptive = {};
-    migrationNeeded = true;
-  }
-
-  if (
-    !state.adaptive.actualDurations ||
-    typeof state.adaptive.actualDurations !== "object"
-  ) {
-    state.adaptive.actualDurations = {};
-    migrationNeeded = true;
-  }
-
-  if (
-    !state.adaptive.dependencies ||
-    typeof state.adaptive.dependencies !== "object"
-  ) {
-    state.adaptive.dependencies = {};
-    migrationNeeded = true;
-  }
-
-  if (!Array.isArray(state.adaptive.lastPlan)) {
-    state.adaptive.lastPlan = [];
-    migrationNeeded = true;
-  }
-
-  state.tasks = state.tasks.map(task => {
-    const updated = { ...task };
-
-    if (
-      typeof updated.estimatedMinutes !== "number" ||
-      !Number.isFinite(updated.estimatedMinutes)
-    ) {
-      updated.estimatedMinutes = defaultDuration(updated.type);
-      migrationNeeded = true;
-    }
-
-    if (typeof updated.completed !== "boolean") {
-      updated.completed = false;
-      migrationNeeded = true;
-    }
-
-    if (!updated.priority) {
-      updated.priority = "medium";
-      migrationNeeded = true;
-    }
-
-    if (!updated.type) {
-      updated.type = "أخرى";
-      migrationNeeded = true;
-    }
-
-    if (!updated.due) {
-      updated.due = today();
-      migrationNeeded = true;
-    }
-
-    return updated;
-  });
-
   if (migrationNeeded) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }
 
   // =====================================
-  // TRANSLATIONS
+  // ADAPTIVE ASSISTANT DATA
   // =====================================
+
+  state.adaptive = state.adaptive || {};
+
+  state.adaptive.actualDurations =
+    state.adaptive.actualDurations || {};
+
+  state.adaptive.dependencies =
+    state.adaptive.dependencies || {};
+
+  state.adaptive.lastPlan =
+    state.adaptive.lastPlan || [];
+
+  let language = "ar";
+  let toastTimer;
 
   const translations = {
     ar: {
@@ -285,25 +198,16 @@
       tasks: "مهامي",
       schedule: "جدول المذاكرة",
       deadlines: "المواعيد النهائية",
-      planning: "التخطيط الأكاديمي الذكي",
       resources: "مصادر التعلّم الذكية",
       adaptive: "المساعد الأكاديمي التكيفي",
-
       welcome: "صباح الإنجاز! ✨",
+      welcome2: "مساحة هادئة لإنجاز أكبر",
       search: "ابحثي عن مهمة أو مادة...",
       all: "كل المهام",
       pending: "غير مكتملة",
       completed: "مكتملة",
       overdue: "متأخرة",
-      add: "＋ مهمة جديدة",
-
-      noTasks: "ما لقينا مهام تطابق اختيارك.",
-      noSessions: "ما أضفتي جلسات مذاكرة بعد.",
-      noDeadlines: "ما فيه مواعيد قادمة.",
-
-      close: "إغلاق",
-      save: "حفظ",
-      cancel: "إلغاء"
+      add: "＋ مهمة جديدة"
     },
 
     en: {
@@ -311,184 +215,70 @@
       tasks: "My Tasks",
       schedule: "Study Schedule",
       deadlines: "Deadlines",
-      planning: "Smart Academic Planning",
       resources: "Smart Learning Resources",
       adaptive: "Adaptive Academic Assistant",
-
       welcome: "A productive day! ✨",
+      welcome2: "A calm space to get more done",
       search: "Search tasks or subjects...",
       all: "All tasks",
       pending: "Pending",
       completed: "Completed",
       overdue: "Overdue",
-      add: "＋ New task",
-
-      noTasks: "No tasks match your current filters.",
-      noSessions: "No study sessions have been added yet.",
-      noDeadlines: "No upcoming deadlines.",
-
-      close: "Close",
-      save: "Save",
-      cancel: "Cancel"
+      add: "＋ New task"
     }
   };
 
-  const t = (key) =>
-    translations[language][key] || key;
+  const save = () =>
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 
-  // =====================================
-  // STORAGE
-  // =====================================
+  // Save the initialized adaptive data after save is defined
+  save();
 
-  function save() {
-    try {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(state)
-      );
-    } catch (error) {
-      console.error("SchoolFlow could not save data:", error);
-
-      notify(
-        language === "ar"
-          ? "تعذر حفظ البيانات في المتصفح."
-          : "Could not save data in this browser."
-      );
-    }
-  }
-
-  // =====================================
-  // GENERAL HELPERS
-  // =====================================
-
-  const escapeHTML = (value = "") =>
-    String(value).replace(/[&<>"']/g, character => ({
+  const escapeHTML = (str = "") =>
+    String(str).replace(/[&<>"']/g, c => ({
       "&": "&amp;",
       "<": "&lt;",
       ">": "&gt;",
       '"': "&quot;",
       "'": "&#39;"
-    }[character]));
+    }[c]));
+
+  const formatDate = (value) =>
+    value
+      ? new Intl.DateTimeFormat(
+          language === "ar" ? "ar-SA" : "en-US",
+          {
+            day: "numeric",
+            month: "short",
+            year: "numeric"
+          }
+        ).format(new Date(`${value}T12:00:00`))
+      : "—";
 
   const subjectOptions = (selected = "") =>
-    subjects.map(subject => `
-      <option
-        value="${escapeHTML(subject)}"
-        ${subject === selected ? "selected" : ""}
-      >
-        ${escapeHTML(subject)}
-      </option>
-    `).join("");
+    subjects.map(s =>
+      `<option value="${escapeHTML(s)}" ${
+        s === selected ? "selected" : ""
+      }>${escapeHTML(s)}</option>`
+    ).join("");
 
-  const priorityLabel = priority => ({
+  const priorityLabel = p => ({
     high: language === "ar" ? "عالية" : "High",
     medium: language === "ar" ? "متوسطة" : "Medium",
     low: language === "ar" ? "منخفضة" : "Low"
-  }[priority] || priority);
+  }[p] || p);
 
-  const isOverdue = task =>
-    !task.completed &&
-    task.due &&
-    task.due < today();
+  const isOverdue = t => !t.completed && t.due < today();
 
-  // =====================================
-  // NOTIFICATIONS
-  // =====================================
-
-  function notify(message) {
-    const element = $("#toast");
-
-    if (!element) return;
-
-    element.textContent = message;
-    element.classList.add("show");
-
-    clearTimeout(toastTimer);
-
-    toastTimer = setTimeout(() => {
-      element.classList.remove("show");
-    }, 3000);
-  }
-
-  function checkDeadlineReminders() {
-    const pending = state.tasks.filter(
-      task => !task.completed
+  const daysUntil = d =>
+    Math.round(
+      (
+        new Date(`${d}T00:00:00`) -
+        new Date(`${today()}T00:00:00`)
+      ) / 86400000
     );
 
-    const overdue = pending.filter(isOverdue);
-
-    const dueToday = pending.filter(
-      task => daysUntil(task.due) === 0
-    );
-
-    const dueTomorrow = pending.filter(
-      task => daysUntil(task.due) === 1
-    );
-
-    const reminderDate = today();
-
-    if (state.adaptive.lastReminderDate === reminderDate) {
-      return;
-    }
-
-    let message = "";
-
-    if (overdue.length) {
-      message = language === "ar"
-        ? `تنبيه: لديك ${overdue.length} مهمة متأخرة تحتاج إلى مراجعة.`
-        : `Reminder: You have ${overdue.length} overdue task(s).`;
-    } else if (dueToday.length) {
-      message = language === "ar"
-        ? `تذكير: لديك ${dueToday.length} مهمة موعدها اليوم.`
-        : `Reminder: ${dueToday.length} task(s) are due today.`;
-    } else if (dueTomorrow.length) {
-      message = language === "ar"
-        ? `استعدّي: لديك ${dueTomorrow.length} مهمة موعدها غدًا.`
-        : `Get ready: ${dueTomorrow.length} task(s) are due tomorrow.`;
-    }
-
-    if (message) {
-      notify(message);
-
-      state.adaptive.lastReminderDate = reminderDate;
-      save();
-    }
-  }
-
-  // =====================================
-  // MODALS
-  // =====================================
-
-  function openModal(id) {
-    const element = $("#" + id);
-
-    if (!element) return;
-
-    element.classList.add("open");
-    element.setAttribute("aria-hidden", "false");
-
-    const focus = element.querySelector(
-      "input:not([type=hidden])"
-    );
-
-    if (focus) {
-      setTimeout(() => focus.focus(), 80);
-    }
-  }
-
-  function closeModal(id) {
-    const element = $("#" + id);
-
-    if (!element) return;
-
-    element.classList.remove("open");
-    element.setAttribute("aria-hidden", "true");
-  }
-
-  // =====================================
-  // PRIORITY ENGINE
-  // =====================================
-
+  // Improved smart priority score
   function priorityScore(task) {
     const importance = {
       high: 40,
@@ -504,19 +294,52 @@
 
     const durationBonus = Math.min(
       15,
-      Math.round((Number(task.estimatedMinutes) || 45) / 30)
+      Math.round((task.estimatedMinutes || 45) / 30)
     );
 
     return importance + urgency + durationBonus;
   }
 
-  function sortedTasks(list) {
-    return [...list].sort(
+  const sortedTasks = list =>
+    [...list].sort(
       (a, b) =>
         Number(a.completed) - Number(b.completed) ||
         priorityScore(b) - priorityScore(a) ||
         a.due.localeCompare(b.due)
     );
+
+  function notify(message) {
+    const el = $("#toast");
+
+    el.textContent = message;
+    el.classList.add("show");
+
+    clearTimeout(toastTimer);
+
+    toastTimer = setTimeout(
+      () => el.classList.remove("show"),
+      2600
+    );
+  }
+
+  function openModal(id) {
+    const el = $("#" + id);
+
+    el.classList.add("open");
+    el.setAttribute("aria-hidden", "false");
+
+    const focus = el.querySelector("input:not([type=hidden])");
+
+    if (focus) {
+      setTimeout(() => focus.focus(), 80);
+    }
+  }
+
+  function closeModal(id) {
+    const el = $("#" + id);
+
+    el.classList.remove("open");
+    el.setAttribute("aria-hidden", "true");
   }
 
   // =====================================
@@ -524,29 +347,22 @@
   // =====================================
 
   function setView(name) {
-    $$(".view").forEach(view => {
-      view.classList.toggle(
-        "active",
-        view.id === `${name}View`
-      );
-    });
+    $$(".view").forEach(v =>
+      v.classList.toggle("active", v.id === `${name}View`)
+    );
 
-    $$(".nav-link[data-view]").forEach(button => {
-      button.classList.toggle(
-        "active",
-        button.dataset.view === name
-      );
-    });
+    $$(".nav-link[data-view]").forEach(b =>
+      b.classList.toggle("active", b.dataset.view === name)
+    );
 
     $("#currentSection").textContent =
-      t(name) || name;
+      translations[language][name] || name;
 
     $("#sidebar").classList.remove("open");
 
     if (name === "tasks") renderTasks();
     if (name === "schedule") renderSessions();
     if (name === "deadlines") renderDeadlines();
-    if (name === "planning") renderPlanningOverview();
     if (name === "resources") renderResources();
 
     if (name === "adaptive") {
@@ -559,49 +375,45 @@
     });
   }
 
-  // =====================================
-  // TASK CARDS
-  // =====================================
+  // Task card
+  function taskCard(t, full = false) {
+    const dueText = isOverdue(t)
+      ? (language === "ar" ? "متأخرة" : "Overdue")
+      : formatDate(t.due);
 
-  function taskCard(task, full = false) {
-    const dueText = isOverdue(task)
-      ? t("overdue")
-      : formatDate(task.due);
-
-    const durationText = task.estimatedMinutes
-      ? `${task.estimatedMinutes} ${language === "ar" ? "دقيقة" : "min"}`
+    const durationText = t.estimatedMinutes
+      ? `${t.estimatedMinutes} ${language === "ar" ? "دقيقة" : "min"}`
       : "";
 
     return `
-      <article class="task-row ${task.completed ? "is-done" : ""}">
+      <article class="task-row ${t.completed ? "is-done" : ""}">
 
         <input
           class="task-check"
           type="checkbox"
-          data-toggle-task="${escapeHTML(task.id)}"
-          ${task.completed ? "checked" : ""}
-          aria-label="${escapeHTML(task.title)}"
+          data-toggle-task="${escapeHTML(t.id)}"
+          ${t.completed ? "checked" : ""}
+          aria-label="تحديد اكتمال ${escapeHTML(t.title)}"
         >
 
         <div class="task-info">
-          <strong>${escapeHTML(task.title)}</strong>
+          <strong>${escapeHTML(t.title)}</strong>
 
           <small>
-            ${escapeHTML(task.subject)} ·
-            ${escapeHTML(task.type || "")}
+            ${escapeHTML(t.subject)} ·
+            ${escapeHTML(t.type || "")}
           </small>
 
           ${
-            full && task.notes
-              ? `<div class="task-description">${escapeHTML(task.notes)}</div>`
+            full && t.notes
+              ? `<div class="task-description">${escapeHTML(t.notes)}</div>`
               : ""
           }
         </div>
 
         <div class="task-meta">
-
-          <span class="priority-pill priority-${escapeHTML(task.priority)}">
-            ${priorityLabel(task.priority)}
+          <span class="priority-pill priority-${escapeHTML(t.priority)}">
+            ${priorityLabel(t.priority)}
           </span>
 
           <span class="due-label">${dueText}</span>
@@ -611,15 +423,14 @@
               ? `<span class="duration-label">${durationText}</span>`
               : ""
           }
-
         </div>
 
         ${
           full
             ? `
               <div class="task-actions">
-                <button data-edit-task="${escapeHTML(task.id)}" title="Edit" aria-label="Edit">✎</button>
-                <button data-delete-task="${escapeHTML(task.id)}" title="Delete" aria-label="Delete">⌫</button>
+                <button data-edit-task="${escapeHTML(t.id)}" title="تعديل" aria-label="تعديل">✎</button>
+                <button data-delete-task="${escapeHTML(t.id)}" title="حذف" aria-label="حذف">⌫</button>
               </div>
             `
             : ""
@@ -630,26 +441,21 @@
   }
 
   // =====================================
-  // WORKLOAD ANALYSIS
+  // SMART ACADEMIC PLANNING ENGINE
   // =====================================
 
   function getWorkloadData() {
-    const pendingTasks = state.tasks.filter(
-      task => !task.completed
-    );
+    const pendingTasks = state.tasks.filter(t => !t.completed);
 
     const days = [];
 
-    for (let index = 0; index < 7; index++) {
-      const date = datePlus(index);
+    for (let i = 0; i < 7; i++) {
+      const date = datePlus(i);
 
-      const tasks = pendingTasks.filter(
-        task => task.due === date
-      );
+      const tasks = pendingTasks.filter(t => t.due === date);
 
       const minutes = tasks.reduce(
-        (sum, task) =>
-          sum + (Number(task.estimatedMinutes) || 45),
+        (sum, task) => sum + (Number(task.estimatedMinutes) || 45),
         0
       );
 
@@ -669,8 +475,6 @@
 
   function renderWorkloadChart(days) {
     const container = $("#weeklyWorkloadChart");
-
-    if (!container) return;
 
     const maxMinutes = Math.max(
       60,
@@ -695,7 +499,7 @@
         <div class="workload-day">
 
           <div class="workload-value">
-            ${day.minutes || "—"}
+            ${day.minutes ? day.minutes : "—"}
           </div>
 
           <div class="workload-bar-area">
@@ -717,8 +521,6 @@
 
   function renderSubjectWorkload(pendingTasks) {
     const container = $("#subjectWorkloadChart");
-
-    if (!container) return;
 
     const subjectCounts = {};
 
@@ -744,9 +546,7 @@
       return;
     }
 
-    const maxCount = Math.max(
-      ...entries.map(entry => entry[1])
-    );
+    const maxCount = Math.max(...entries.map(entry => entry[1]));
 
     container.innerHTML = entries.map(([subject, count]) => {
       const index = subjects.indexOf(subject);
@@ -766,17 +566,15 @@
           </div>
 
           <div class="subject-workload-track">
-            <span style="width:${width}%;background:${color}"></span>
+            <span
+              style="width:${width}%;background:${color}"
+            ></span>
           </div>
 
         </div>
       `;
     }).join("");
   }
-
-  // =====================================
-  // SMART PLANNING OVERVIEW
-  // =====================================
 
   function renderPlanningOverview() {
     const { days, pendingTasks } = getWorkloadData();
@@ -793,17 +591,12 @@
         ? `${totalHours.toFixed(1)} ${language === "ar" ? "س" : "h"}`
         : `${totalMinutes} ${language === "ar" ? "د" : "min"}`;
 
-    const weeklyTasks = pendingTasks.filter(
-      task => days.some(day => day.date === task.due)
-    );
-
     $("#weeklyTaskCount").textContent =
-      `${weeklyTasks.length} ${
-        language === "ar"
-          ? "مهام غير مكتملة هذا الأسبوع"
-          : "pending tasks this week"
+      `${pendingTasks.filter(t => days.some(d => d.date === t.due)).length} ${
+        language === "ar" ? "مهام غير مكتملة هذا الأسبوع" : "pending tasks this week"
       }`;
 
+    // Busiest day
     const busiestDay = [...days].sort(
       (a, b) => b.minutes - a.minutes
     )[0];
@@ -828,23 +621,15 @@
           : "No tasks this week";
     }
 
-    // This measures deadline clusters, not actual time conflicts.
+    // Deadline clusters
     const conflicts = days.filter(
       day => day.count >= 2
     ).length;
 
     $("#deadlineConflicts").textContent = conflicts;
 
-    const conflictDescription =
-      $("#deadlineConflicts").parentElement.querySelector("small");
-
-    if (conflictDescription) {
-      conflictDescription.textContent =
-        language === "ar"
-          ? "أيام فيها مهمتان أو أكثر"
-          : "Days with two or more tasks";
-    }
-
+    // Academic pressure
+    // 180 minutes is a planning reference, not a personal availability limit.
     const maxDailyMinutes = Math.max(
       0,
       ...days.map(day => day.minutes)
@@ -878,12 +663,13 @@
         : "High workload — consider redistributing tasks.";
     }
 
-    $("#pressureDescription").textContent =
-      pressureDescription;
+    $("#pressureDescription").textContent = pressureDescription;
 
+    // Charts
     renderWorkloadChart(days);
     renderSubjectWorkload(pendingTasks);
 
+    // Planning insight
     const insight = $("#planningInsight");
 
     if (!pendingTasks.length) {
@@ -926,7 +712,7 @@
   }
 
   // =====================================
-  // ACADEMIC INSIGHTS
+  // ACADEMIC INSIGHTS DASHBOARD
   // =====================================
 
   function renderAcademicInsights() {
@@ -934,27 +720,20 @@
     const nextAction = $("#nextBestAction");
     const encouragement = $("#academicEncouragement");
 
-    if (!recommendations || !nextAction || !encouragement) {
-      return;
-    }
+    if (!recommendations || !nextAction || !encouragement) return;
 
-    const pending = state.tasks.filter(
-      task => !task.completed
-    );
-
-    const completed = state.tasks.filter(
-      task => task.completed
-    );
+    const pending = state.tasks.filter(t => !t.completed);
+    const completed = state.tasks.filter(t => t.completed);
 
     const overdueTasks = pending.filter(isOverdue);
 
-    const dueSoonTasks = pending.filter(task => {
-      const remaining = daysUntil(task.due);
+    const dueSoonTasks = pending.filter(t => {
+      const remaining = daysUntil(t.due);
       return remaining >= 0 && remaining <= 2;
     });
 
     const highPriorityTasks = pending.filter(
-      task => task.priority === "high"
+      t => t.priority === "high"
     );
 
     const { days } = getWorkloadData();
@@ -972,8 +751,8 @@
           ? "راجعي المهام المتأخرة"
           : "Review overdue tasks",
         description: language === "ar"
-          ? `لديك ${overdueTasks.length} مهمة متأخرة. راجعي مواعيدها وحددي الخطوة التالية.`
-          : `You have ${overdueTasks.length} overdue task(s). Review their deadlines.`
+          ? `لديك ${overdueTasks.length} ${overdueTasks.length === 1 ? "مهمة متأخرة" : "مهام متأخرة"}. ابدئي بمراجعة مواعيدها وتحديد الخطوة التالية.`
+          : `You have ${overdueTasks.length} overdue task(s). Review their deadlines and decide on your next step.`
       });
     }
 
@@ -985,7 +764,7 @@
           : "Prepare for upcoming deadlines",
         description: language === "ar"
           ? `هناك ${dueSoonTasks.length} مهام تستحق خلال اليومين القادمين. خصصي لها وقتًا مناسبًا.`
-          : `${dueSoonTasks.length} task(s) are due within the next two days.`
+          : `${dueSoonTasks.length} task(s) are due within the next two days. Plan time for them.`
       });
     }
 
@@ -996,8 +775,8 @@
           ? "اهتمي بالمهام عالية الأولوية"
           : "Focus on high-priority tasks",
         description: language === "ar"
-          ? `لديك ${highPriorityTasks.length} مهام بأهمية عالية.`
-          : `You have ${highPriorityTasks.length} high-priority task(s).`
+          ? `لديك ${highPriorityTasks.length} مهام بأهمية عالية. راجعيها ضمن خطتك القادمة.`
+          : `You have ${highPriorityTasks.length} high-priority task(s). Include them in your upcoming plan.`
       });
     }
 
@@ -1008,8 +787,10 @@
           ? "وزّعي عبء اليوم المزدحم"
           : "Balance your busiest day",
         description: language === "ar"
-          ? `يوجد ${busiestDay.minutes} دقيقة تقديرية من المهام في أكثر أيامك ازدحامًا.`
-          : `Your busiest day has an estimated ${busiestDay.minutes} minutes of tasks.`
+          ? `يوم ${new Intl.DateTimeFormat("ar-SA", {
+              weekday: "long"
+            }).format(new Date(`${busiestDay.date}T12:00:00`))} يحتوي على ${busiestDay.minutes} دقيقة تقديرية من المهام. ابدئي ببعضها مبكرًا.`
+          : `Your busiest day has an estimated ${busiestDay.minutes} minutes of tasks. Consider starting some earlier.`
       });
     }
 
@@ -1020,20 +801,21 @@
           ? "استمري على تنظيمك الحالي"
           : "Keep your current plan",
         description: language === "ar"
-          ? "لا توجد مؤشرات عاجلة حاليًا."
-          : "There are no urgent indicators right now."
+          ? "لا توجد مؤشرات عاجلة حاليًا. تابعي تحديث مهامك ومواعيد التسليم."
+          : "There are no urgent indicators right now. Keep your tasks and deadlines updated."
       });
     }
 
-    recommendations.innerHTML = !pending.length
-      ? `
+    if (!pending.length) {
+      recommendations.innerHTML = `
         <div class="empty-state">
           ${language === "ar"
             ? "لا توجد توصيات عاجلة؛ جميع مهامك الحالية مكتملة. ✨"
-            : "No urgent recommendations. All tasks are complete. ✨"}
+            : "No urgent recommendations. All your current tasks are complete. ✨"}
         </div>
-      `
-      : recommendationItems.map(item => `
+      `;
+    } else {
+      recommendations.innerHTML = recommendationItems.map(item => `
         <article class="academic-recommendation-item">
           <span class="recommendation-icon">${item.icon}</span>
           <div>
@@ -1042,9 +824,10 @@
           </div>
         </article>
       `).join("");
+    }
 
     // Next best action
-    const nextTask = getAdaptiveTaskOrder(pending)[0];
+    const nextTask = sortedTasks(pending)[0];
 
     if (!nextTask) {
       nextAction.innerHTML = `
@@ -1057,21 +840,10 @@
     } else {
       let reason;
 
-      const dependencyId =
-        state.adaptive.dependencies[nextTask.id];
-
-      const dependency = state.tasks.find(
-        task => task.id === dependencyId
-      );
-
-      if (dependency && !dependency.completed) {
+      if (isOverdue(nextTask)) {
         reason = language === "ar"
-          ? `تعتمد على إنجاز: ${dependency.title}.`
-          : `It depends on completing: ${dependency.title}.`;
-      } else if (isOverdue(nextTask)) {
-        reason = language === "ar"
-          ? "هذه المهمة متأخرة وتحتاج إلى مراجعة."
-          : "This task is overdue and needs review.";
+          ? "هذه المهمة متأخرة، لذلك نقترح مراجعتها أولًا."
+          : "This task is overdue, so reviewing it first is recommended.";
       } else if (daysUntil(nextTask.due) === 0) {
         reason = language === "ar"
           ? "موعد تسليمها اليوم."
@@ -1092,7 +864,6 @@
 
       nextAction.innerHTML = `
         <div class="next-action-content">
-
           <span class="next-action-label">
             ${language === "ar" ? "المهمة المقترحة" : "Suggested task"}
           </span>
@@ -1104,7 +875,7 @@
             ${escapeHTML(nextTask.type || "أخرى")}
           </p>
 
-          <p class="next-action-reason">${escapeHTML(reason)}</p>
+          <p class="next-action-reason">${reason}</p>
 
           <div class="next-action-meta">
             <span>
@@ -1114,7 +885,7 @@
 
             <span>
               ${language === "ar" ? "الوقت المتوقع:" : "Estimated:"}
-              ${adaptiveDuration(nextTask)}
+              ${Number(nextTask.estimatedMinutes) || 45}
               ${language === "ar" ? "دقيقة" : "min"}
             </span>
           </div>
@@ -1125,14 +896,12 @@
             data-go="tasks">
             ${language === "ar" ? "عرض المهام" : "View tasks"} →
           </button>
-
         </div>
       `;
     }
 
-    // Encouragement
+    // Encouragement based on actual task data
     const total = state.tasks.length;
-
     const completionRate = total
       ? Math.round((completed.length / total) * 100)
       : 0;
@@ -1145,20 +914,20 @@
         : "Add your first task and let SchoolFlow help you organize your next steps. ✨";
     } else if (!pending.length) {
       encouragementMessage = language === "ar"
-        ? `إنجاز رائع! أكملتِ جميع مهامك المسجلة (${completed.length} مهام).`
-        : `Excellent! You completed all ${completed.length} recorded tasks.`;
+        ? `إنجاز رائع! أكملتِ جميع مهامك المسجلة (${completed.length} مهام). خذي وقتًا مناسبًا للراحة والاحتفال بتقدمك.`
+        : `Excellent! You completed all ${completed.length} recorded tasks. Take a moment to appreciate your progress.`;
     } else if (completionRate >= 75) {
       encouragementMessage = language === "ar"
-        ? `وصلتِ إلى ${completionRate}% من إنجاز مهامك. تقدم جميل!`
-        : `You have completed ${completionRate}% of your tasks. Great progress!`;
+        ? `وصلتِ إلى ${completionRate}% من إنجاز مهامك المسجلة. تقدم جميل، واصلي بخطوات متوازنة!`
+        : `You have completed ${completionRate}% of your recorded tasks. Great progress — keep moving at a balanced pace!`;
     } else if (completed.length > 0) {
       encouragementMessage = language === "ar"
-        ? `أنجزتِ ${completed.length} من أصل ${total} مهام. كل مهمة مكتملة خطوة للأمام.`
-        : `You have completed ${completed.length} out of ${total} tasks.`;
+        ? `أنجزتِ ${completed.length} من أصل ${total} مهام. كل مهمة مكتملة خطوة للأمام، وابدئي بالخطوة التالية بهدوء.`
+        : `You have completed ${completed.length} out of ${total} tasks. Every completed task is progress. Take the next step calmly.`;
     } else {
       encouragementMessage = language === "ar"
         ? "كل بداية تحتاج خطوة واحدة. اختاري مهمة مناسبة وابدئي بالجزء الأول منها. ✨"
-        : "Every beginning starts with one step. Choose a suitable task.";
+        : "Every beginning starts with one step. Choose a suitable task and begin with its first part. ✨";
     }
 
     encouragement.innerHTML = `
@@ -1183,27 +952,28 @@
     const total = state.tasks.length;
 
     const done = state.tasks.filter(
-      task => task.completed
+      t => t.completed
     ).length;
 
     const pending = total - done;
 
     const rate = total
-      ? Math.round((done / total) * 100)
+      ? Math.round(done / total * 100)
       : 0;
 
     $("#totalTasks").textContent = total;
     $("#completedTasks").textContent = done;
 
     $("#upcomingTasks").textContent =
-      state.tasks.filter(task =>
-        !task.completed &&
-        daysUntil(task.due) >= 0 &&
-        daysUntil(task.due) <= 3
+      state.tasks.filter(
+        t =>
+          !t.completed &&
+          daysUntil(t.due) >= 0 &&
+          daysUntil(t.due) <= 3
       ).length;
 
-    $("#completionRate").textContent = `${rate}%`;
-    $("#ringPercent").textContent = `${rate}%`;
+    $("#completionRate").textContent = rate + "%";
+    $("#ringPercent").textContent = rate + "%";
 
     $("#progressRing").style.background =
       `conic-gradient(#9acdb2 ${rate * 3.6}deg,#f0eff4 0deg)`;
@@ -1213,41 +983,40 @@
     $("#navTaskCount").textContent = pending;
 
     const priority = sortedTasks(
-      state.tasks.filter(task => !task.completed)
+      state.tasks.filter(t => !t.completed)
     ).slice(0, 4);
 
     $("#priorityList").innerHTML = priority.length
-      ? priority.map(task => taskCard(task)).join("")
+      ? priority.map(t => taskCard(t)).join("")
       : `<div class="empty-state">ممتاز! ما عندك مهام معلّقة حاليًا ✨</div>`;
 
     const sessions = state.sessions
-      .filter(session => session.date >= today())
+      .filter(s => s.date >= today())
       .sort((a, b) =>
         (a.date + a.start).localeCompare(b.date + b.start)
       )
       .slice(0, 3);
 
     $("#todaySchedule").innerHTML = sessions.length
-      ? sessions.map(session => `
+      ? sessions.map(s => `
           <div class="schedule-item">
-
             <div class="time-block">
-              ${escapeHTML(session.start)} – ${escapeHTML(session.end)}
+              ${escapeHTML(s.start)} – ${escapeHTML(s.end)}
             </div>
 
             <div>
-              <strong>${escapeHTML(session.title)}</strong>
+              <strong>${escapeHTML(s.title)}</strong>
               <small>
-                ${escapeHTML(session.subject)} · ${formatDate(session.date)}
+                ${escapeHTML(s.subject)} · ${formatDate(s.date)}
               </small>
             </div>
-
           </div>
         `).join("")
-      : `<div class="empty-state">${t("noSessions")}</div>`;
+      : `<div class="empty-state">ما أضفتي جلسات مذاكرة بعد.</div>`;
 
+    // Show the closest deadlines first
     const deadlines = state.tasks
-      .filter(task => !task.completed)
+      .filter(t => !t.completed)
       .sort((a, b) =>
         a.due.localeCompare(b.due) ||
         priorityScore(b) - priorityScore(a)
@@ -1255,21 +1024,24 @@
       .slice(0, 3);
 
     $("#deadlinePreview").innerHTML = deadlines.length
-      ? deadlines.map(task => `
+      ? deadlines.map(t => `
           <div class="deadline-item">
             <div>
-              <strong>${escapeHTML(task.title)}</strong>
-              <small>${escapeHTML(task.subject)}</small>
+              <strong>${escapeHTML(t.title)}</strong>
+              <small>${escapeHTML(t.subject)}</small>
             </div>
 
             <span class="deadline-date">
-              ${isOverdue(task) ? t("overdue") : formatDate(task.due)}
+              ${isOverdue(t) ? "متأخرة" : formatDate(t.due)}
             </span>
           </div>
         `).join("")
-      : `<div class="empty-state">${t("noDeadlines")}</div>`;
+      : `<div class="empty-state">ما فيه مواعيد قادمة.</div>`;
 
+    // Update planning engine
     renderPlanningOverview();
+
+    // Update Academic Insights
     renderAcademicInsights();
   }
 
@@ -1278,24 +1050,24 @@
   // =====================================
 
   function renderTasks() {
-    const search = $("#taskSearch").value.trim().toLowerCase();
+    const q = $("#taskSearch").value.trim().toLowerCase();
     const filter = $("#taskFilter").value;
     const subject = $("#subjectFilter").value;
 
-    let list = sortedTasks(state.tasks).filter(task =>
+    let list = sortedTasks(state.tasks).filter(t =>
       (
-        !search ||
-        `${task.title} ${task.subject}`.toLowerCase().includes(search)
+        !q ||
+        (t.title + " " + t.subject).toLowerCase().includes(q)
       ) &&
-      (subject === "all" || task.subject === subject)
+      (subject === "all" || t.subject === subject)
     );
 
     if (filter === "pending") {
-      list = list.filter(task => !task.completed);
+      list = list.filter(t => !t.completed);
     }
 
     if (filter === "completed") {
-      list = list.filter(task => task.completed);
+      list = list.filter(t => t.completed);
     }
 
     if (filter === "overdue") {
@@ -1303,8 +1075,8 @@
     }
 
     $("#allTasksList").innerHTML = list.length
-      ? list.map(task => taskCard(task, true)).join("")
-      : `<div class="empty-state">${t("noTasks")}</div>`;
+      ? list.map(t => taskCard(t, true)).join("")
+      : `<div class="empty-state">ما لقينا مهام تطابق اختيارك. جرّبي تغيير البحث أو أضيفي مهمة جديدة.</div>`;
   }
 
   // =====================================
@@ -1321,39 +1093,41 @@
       `${list.length} ${language === "ar" ? "جلسات" : "sessions"}`;
 
     $("#allSessionsList").innerHTML = list.length
-      ? list.map(session => {
-          const date = new Date(`${session.date}T12:00:00`);
+      ? list.map(s => {
+          const d = new Date(`${s.date}T12:00:00`);
 
           return `
             <article class="session-card">
 
               <div class="session-date">
-                <strong>${date.getDate()}</strong>
+                <strong>${d.getDate()}</strong>
+
                 <small>
                   ${new Intl.DateTimeFormat(
                     language === "ar" ? "ar-SA" : "en-US",
                     { month: "short" }
-                  ).format(date)}
+                  ).format(d)}
                 </small>
               </div>
 
               <div class="session-content">
-                <strong>${escapeHTML(session.title)}</strong>
+                <strong>${escapeHTML(s.title)}</strong>
+
                 <small>
-                  ${escapeHTML(session.subject)} ·
-                  ${escapeHTML(session.start)} – ${escapeHTML(session.end)}
+                  ${escapeHTML(s.subject)} ·
+                  ${escapeHTML(s.start)} – ${escapeHTML(s.end)}
                 </small>
               </div>
 
               <div class="session-actions">
-                <button data-edit-session="${escapeHTML(session.id)}" aria-label="Edit session">✎</button>
-                <button data-delete-session="${escapeHTML(session.id)}" aria-label="Delete session">⌫</button>
+                <button data-edit-session="${escapeHTML(s.id)}" aria-label="تعديل الجلسة">✎</button>
+                <button data-delete-session="${escapeHTML(s.id)}" aria-label="حذف الجلسة">⌫</button>
               </div>
 
             </article>
           `;
         }).join("")
-      : `<div class="empty-state">${t("noSessions")}</div>`;
+      : `<div class="empty-state">جدولك فاضي حاليًا. أضيفي أول جلسة مذاكرة.</div>`;
   }
 
   // =====================================
@@ -1368,54 +1142,55 @@
     const overdue = all.filter(isOverdue).length;
 
     const pending = all.filter(
-      task => !task.completed && !isOverdue(task)
+      t => !t.completed && !isOverdue(t)
     ).length;
 
     const done = all.filter(
-      task => task.completed
+      t => t.completed
     ).length;
 
     $("#deadlineSummary").innerHTML = `
       <article>
         <strong>${pending}</strong>
-        <span>${language === "ar" ? "مواعيد قادمة" : "Upcoming"}</span>
+        <span>مواعيد قادمة</span>
       </article>
 
       <article>
         <strong>${overdue}</strong>
-        <span>${language === "ar" ? "مهام متأخرة" : "Overdue tasks"}</span>
+        <span>مهام متأخرة</span>
       </article>
 
       <article>
         <strong>${done}</strong>
-        <span>${language === "ar" ? "مهام مكتملة" : "Completed tasks"}</span>
+        <span>مهام مكتملة</span>
       </article>
     `;
 
     $("#allDeadlinesList").innerHTML = all.length
-      ? all.map(task => `
+      ? all.map(t => `
           <div class="timeline-row ${
-            task.completed ? "done" : isOverdue(task) ? "overdue" : ""
+            t.completed ? "done" : isOverdue(t) ? "overdue" : ""
           }">
 
             <span class="timeline-marker"></span>
 
             <div class="timeline-main">
-              <strong>${escapeHTML(task.title)}</strong>
+              <strong>${escapeHTML(t.title)}</strong>
+
               <small>
-                ${escapeHTML(task.subject)} ·
-                ${priorityLabel(task.priority)}
+                ${escapeHTML(t.subject)} ·
+                ${priorityLabel(t.priority)}
               </small>
             </div>
 
             <span class="timeline-date">
-              ${formatDate(task.due)}
-              ${task.completed ? "✓" : isOverdue(task) ? "· " + t("overdue") : ""}
+              ${formatDate(t.due)}
+              ${t.completed ? "✓" : isOverdue(t) ? "· متأخرة" : ""}
             </span>
 
           </div>
         `).join("")
-      : `<div class="empty-state">${t("noDeadlines")}</div>`;
+      : `<div class="empty-state">أضيفي مهامًا مع تواريخ تسليمها لتظهر هنا.</div>`;
   }
 
   // =====================================
@@ -1426,23 +1201,25 @@
     const select = $("#resourcesTaskSelect");
     const oldValue = select.value;
 
+    const availableTasks = state.tasks;
+
     select.innerHTML = `
       <option value="">
         ${language === "ar" ? "اختاري مهمة من قائمتك" : "Choose a task"}
       </option>
 
-      ${state.tasks.map(task => `
-        <option value="${escapeHTML(task.id)}">
-          ${escapeHTML(task.title)} — ${escapeHTML(task.subject)}
+      ${availableTasks.map(t => `
+        <option value="${escapeHTML(t.id)}">
+          ${escapeHTML(t.title)} — ${escapeHTML(t.subject)}
         </option>
       `).join("")}
     `;
 
-    if (state.tasks.some(task => task.id === oldValue)) {
+    if (availableTasks.some(t => t.id === oldValue)) {
       select.value = oldValue;
     }
 
-    if (!state.tasks.length) {
+    if (!availableTasks.length) {
       $("#resourceResult").innerHTML = `
         <div class="empty-state">
           ${language === "ar"
@@ -1486,8 +1263,10 @@
     };
 
     for (const type in types) {
-      if (types[type].some(keyword => title.includes(keyword))) {
-        return type;
+      for (const keyword of types[type]) {
+        if (title.includes(keyword)) {
+          return type;
+        }
       }
     }
 
@@ -1507,14 +1286,13 @@
       return;
     }
 
-    const task = state.tasks.find(
-      item => item.id === taskId
-    );
+    const task = state.tasks.find(t => t.id === taskId);
 
     if (!task) return;
 
     const title = task.title.toLowerCase();
     const subject = task.subject;
+
     const type = identifyAssignmentType(title);
 
     const descriptions = {
@@ -1594,7 +1372,8 @@
     };
 
     const info = descriptions[language][type];
-    const query = encodeURIComponent(`${subject} ${task.title}`);
+
+    const query = encodeURIComponent(subject + " " + task.title);
 
     const extraWord = language === "ar"
       ? "شرح"
@@ -1610,7 +1389,7 @@
           ? "شروحات مرئية مرتبطة بعنوان واجبك."
           : "Videos related to your assignment topic.",
 
-        url: `https://www.youtube.com/results?search_query=${query}`
+        url: "https://www.youtube.com/results?search_query=" + query
       },
 
       {
@@ -1622,7 +1401,7 @@
           ? "ابحثي عن شروحات ومعلومات حول موضوع المهمة."
           : "Find explanations and information about your task.",
 
-        url: `https://www.google.com/search?q=${query}+${encodeURIComponent(extraWord)}`
+        url: "https://www.google.com/search?q=" + query + "+" + extraWord
       },
 
       {
@@ -1642,10 +1421,13 @@
       <div class="resource-type">
 
         <span class="eyebrow">
-          ${language === "ar" ? "نوع المساعدة المقترح" : "Suggested Learning Type"}
+          ${language === "ar"
+            ? "نوع المساعدة المقترح"
+            : "Suggested Learning Type"}
         </span>
 
         <h3>${info.name}</h3>
+
         <p>${info.description}</p>
 
         <p>
@@ -1666,6 +1448,7 @@
           <article class="resource-card">
 
             <h3>${link.title}</h3>
+
             <p>${link.description}</p>
 
             <a
@@ -1673,7 +1456,9 @@
               target="_blank"
               rel="noopener noreferrer"
             >
-              ${language === "ar" ? "استكشاف المصدر ←" : "Explore Resource →"}
+              ${language === "ar"
+                ? "استكشاف المصدر ←"
+                : "Explore Resource →"}
             </a>
 
           </article>
@@ -1690,14 +1475,18 @@
   }
 
   // =====================================
-  // ADAPTIVE ASSISTANT
+  // ADAPTIVE ACADEMIC ASSISTANT
   // =====================================
 
+  // Connect the existing HTML interface.
+  // The assistant is no longer created inside the dashboard.
   function ensureAdaptiveInterface() {
+    const assistant = $("#adaptiveAssistant");
     const refreshButton = $("#adaptiveRefreshBtn");
 
-    if (!refreshButton) return;
+    if (!assistant || !refreshButton) return;
 
+    // Prevent attaching the same event more than once
     if (refreshButton.dataset.bound === "true") return;
 
     refreshButton.dataset.bound = "true";
@@ -1713,73 +1502,58 @@
     });
   }
 
-  // =====================================
-  // ADAPTIVE DURATION
-  // =====================================
-
+  // Estimate duration using the student's recorded history
   function adaptiveDuration(task) {
-    const type = task.type || "أخرى";
-
     const records =
-      state.adaptive.actualDurations[type] || [];
+      state.adaptive.actualDurations[task.type] || [];
 
+    if (!records.length) {
+      return Number(task.estimatedMinutes) ||
+        defaultDuration(task.type);
+    }
+
+    const sorted = [...records].sort((a, b) => a - b);
+
+    const middle = Math.floor(sorted.length / 2);
+
+    const median = sorted.length % 2
+      ? sorted[middle]
+      : (sorted[middle - 1] + sorted[middle]) / 2;
+
+    // Blend the original estimate with actual experience
     const original =
       Number(task.estimatedMinutes) ||
-      defaultDuration(type);
-
-    if (!records.length) return original;
-
-    const validRecords = records
-      .map(Number)
-      .filter(value =>
-        Number.isFinite(value) &&
-        value > 0 &&
-        value <= 1440
-      )
-      .sort((a, b) => a - b);
-
-    if (!validRecords.length) return original;
-
-    const middle = Math.floor(validRecords.length / 2);
-
-    const median = validRecords.length % 2
-      ? validRecords[middle]
-      : (
-          validRecords[middle - 1] +
-          validRecords[middle]
-        ) / 2;
+      defaultDuration(task.type);
 
     return Math.max(
       5,
-      Math.round(original * 0.35 + median * 0.65)
+      Math.round((original * 0.35) + (median * 0.65))
     );
   }
 
-  // =====================================
-  // RECORD ACTUAL DURATION
-  // =====================================
+  // Record the actual time spent on a task
+  function recordActualDuration(taskId) {
+    const task = state.tasks.find(t => t.id === taskId);
 
-  function recordActualDuration(taskId, input) {
-    const task = state.tasks.find(
-      item => item.id === taskId
+    if (!task) return;
+
+    const suggested = adaptiveDuration(task);
+
+    const answer = prompt(
+      `كم دقيقة استغرقت منك المهمة؟\nالوقت التقديري الحالي: ${suggested} دقيقة`,
+      String(suggested)
     );
 
-    if (!task || !input) return;
+    if (answer === null) return;
 
-    const minutes = Number(input.value);
+    const minutes = Number(answer);
 
     if (
       !Number.isFinite(minutes) ||
       minutes < 1 ||
       minutes > 1440
     ) {
-      notify(
-        language === "ar"
-          ? "أدخلي وقتًا صحيحًا بين 1 و1440 دقيقة."
-          : "Enter a valid duration between 1 and 1440 minutes."
-      );
-
-      input.focus();
+      notify("أدخلي وقتًا صحيحًا بين 1 و1440 دقيقة.");
       return;
     }
 
@@ -1791,26 +1565,18 @@
 
     state.adaptive.actualDurations[type].push(minutes);
 
-    // Keep the latest 20 records per task type.
+    // Keep the latest 20 records for each task type
     state.adaptive.actualDurations[type] =
       state.adaptive.actualDurations[type].slice(-20);
 
     save();
 
     renderAdaptiveAssistant();
-    renderAcademicInsights();
 
-    notify(
-      language === "ar"
-        ? "تم تسجيل الوقت وتحديث تقديرات المساعد ✨"
-        : "Time recorded. Adaptive estimates updated ✨"
-    );
+    notify("تم تسجيل الوقت وتحديث تعلّم المساعد ✨");
   }
 
-  // =====================================
-  // DEPENDENCIES
-  // =====================================
-
+  // Check whether adding a dependency would create a cycle
   function createsDependencyCycle(taskId, dependencyId) {
     let current = dependencyId;
     const visited = new Set();
@@ -1828,45 +1594,21 @@
     return false;
   }
 
+  // Update task dependency
   function updateTaskDependency(taskId, dependencyId) {
     if (!taskId) return;
 
     if (!dependencyId) {
       delete state.adaptive.dependencies[taskId];
     } else {
-      const dependencyExists = state.tasks.some(
-        task => task.id === dependencyId
-      );
-
-      if (!dependencyExists) {
-        notify(
-          language === "ar"
-            ? "المهمة السابقة المحددة غير موجودة."
-            : "The selected prerequisite does not exist."
-        );
-
-        renderAdaptiveAssistant();
-        return;
-      }
-
       if (taskId === dependencyId) {
-        notify(
-          language === "ar"
-            ? "لا يمكن ربط المهمة بنفسها."
-            : "A task cannot depend on itself."
-        );
-
+        notify("لا يمكن ربط المهمة بنفسها.");
         renderAdaptiveAssistant();
         return;
       }
 
       if (createsDependencyCycle(taskId, dependencyId)) {
-        notify(
-          language === "ar"
-            ? "هذا الربط يسبب دورة في ترتيب المهام."
-            : "This dependency would create a cycle."
-        );
-
+        notify("هذا الربط يسبب تعارضًا في ترتيب المهام.");
         renderAdaptiveAssistant();
         return;
       }
@@ -1878,228 +1620,109 @@
 
     generateAdaptivePlan();
 
-    notify(
-      language === "ar"
-        ? "تم تحديث ارتباط المهام."
-        : "Task dependency updated."
-    );
+    notify("تم تحديث ارتباط المهام.");
   }
 
-  // Remove dependency references to a deleted task.
-  function cleanTaskDependencies(taskId) {
-    delete state.adaptive.dependencies[taskId];
-
-    Object.keys(state.adaptive.dependencies).forEach(key => {
-      if (state.adaptive.dependencies[key] === taskId) {
-        delete state.adaptive.dependencies[key];
-      }
-    });
-
-    state.adaptive.lastPlan =
-      state.adaptive.lastPlan.filter(id => id !== taskId);
-  }
-
-  // =====================================
-  // DEPENDENCY-AWARE TASK ORDER
-  // =====================================
-
+  // Build an order that respects task dependencies
   function getAdaptiveTaskOrder(tasks) {
-    const taskMap = new Map(
-      tasks.map(task => [task.id, task])
-    );
-
+    const remaining = [...tasks];
+    const ordered = [];
     const completedIds = new Set(
       state.tasks
-        .filter(task => task.completed)
-        .map(task => task.id)
+        .filter(t => t.completed)
+        .map(t => t.id)
     );
 
-    const ordered = [];
-    const remaining = new Map(taskMap);
-
-    while (remaining.size) {
-      const available = [...remaining.values()].filter(task => {
+    while (remaining.length) {
+      const available = remaining.filter(task => {
         const dependency =
           state.adaptive.dependencies[task.id];
 
-        // No dependency, or prerequisite is completed.
-        if (!dependency || completedIds.has(dependency)) {
-          return true;
-        }
-
-        // Missing prerequisite: remove stale reference.
-        if (!state.tasks.some(item => item.id === dependency)) {
-          delete state.adaptive.dependencies[task.id];
-          return true;
-        }
-
-        // Prerequisite is still pending, so wait for it.
-        return !remaining.has(dependency);
+        return !dependency ||
+          completedIds.has(dependency) ||
+          !remaining.some(t => t.id === dependency);
       });
 
-      if (!available.length) {
-        // Existing invalid/cyclic data should not freeze the plan.
-        // Break the cycle safely and continue with priority ordering.
-        const fallback = [...remaining.values()].sort(
-          (a, b) =>
-            priorityScore(b) - priorityScore(a) ||
-            a.due.localeCompare(b.due)
-        )[0];
+      const candidates = available.length
+        ? available
+        : remaining;
 
-        delete state.adaptive.dependencies[fallback.id];
-
-        ordered.push(fallback);
-        completedIds.add(fallback.id);
-        remaining.delete(fallback.id);
-
-        continue;
-      }
-
-      available.sort(
+      candidates.sort(
         (a, b) =>
           priorityScore(b) - priorityScore(a) ||
           a.due.localeCompare(b.due)
       );
 
-      const next = available[0];
+      const next = candidates[0];
 
       ordered.push(next);
+
       completedIds.add(next.id);
-      remaining.delete(next.id);
+
+      remaining.splice(
+        remaining.findIndex(t => t.id === next.id),
+        1
+      );
     }
 
     return ordered;
   }
 
-  // =====================================
-  // GENERATE ADAPTIVE PLAN
-  // =====================================
-
+  // Generate the adaptive plan
   function generateAdaptivePlan() {
-    const pending = state.tasks.filter(
-      task => !task.completed
-    );
+    const pending = state.tasks.filter(t => !t.completed);
 
     const ordered = getAdaptiveTaskOrder(pending);
 
-    state.adaptive.lastPlan =
-      ordered.map(task => task.id);
+    state.adaptive.lastPlan = ordered.map(t => t.id);
 
     save();
 
     renderAdaptiveAssistant();
-    renderAcademicInsights();
   }
 
-  // =====================================
-  // ADAPTIVE REASON
-  // =====================================
-
-  function adaptiveReason(task) {
-    const dependencyId =
-      state.adaptive.dependencies[task.id];
-
-    const dependency = state.tasks.find(
-      item => item.id === dependencyId
-    );
-
-    if (dependency && !dependency.completed) {
-      return language === "ar"
-        ? `ابدئي بالمتطلب السابق: ${dependency.title}.`
-        : `Complete the prerequisite first: ${dependency.title}.`;
-    }
-
-    if (isOverdue(task)) {
-      return language === "ar"
-        ? "هذه المهمة متأخرة وتحتاج إلى مراجعة."
-        : "This task is overdue and needs review.";
-    }
-
-    if (daysUntil(task.due) === 0) {
-      return language === "ar"
-        ? "موعد التسليم اليوم."
-        : "Due today.";
-    }
-
-    if (daysUntil(task.due) === 1) {
-      return language === "ar"
-        ? "موعد التسليم غدًا."
-        : "Due tomorrow.";
-    }
-
-    if (task.priority === "high") {
-      return language === "ar"
-        ? "أهميتها مرتفعة."
-        : "This task has high priority.";
-    }
-
-    return language === "ar"
-      ? "اقتراح حسب الأولوية والموعد والمتطلبات السابقة."
-      : "Suggested based on priority, deadline and prerequisites.";
-  }
-
-  // =====================================
-  // RENDER ADAPTIVE ASSISTANT
-  // =====================================
-
+  // Render the adaptive assistant
   function renderAdaptiveAssistant() {
     const container = $("#adaptivePlan");
     const summary = $("#adaptiveSummary");
 
     if (!container || !summary) return;
 
-    const pending = state.tasks.filter(
-      task => !task.completed
-    );
+    const pending = state.tasks.filter(t => !t.completed);
 
     const totalRecords = Object.values(
       state.adaptive.actualDurations
     ).reduce(
       (sum, records) =>
-        sum + (
-          Array.isArray(records)
-            ? records.length
-            : 0
-        ),
+        sum + (Array.isArray(records) ? records.length : 0),
       0
     );
 
-    const dependencyCount = Object.keys(
-      state.adaptive.dependencies
-    ).filter(taskId =>
-      state.tasks.some(task => task.id === taskId)
-    ).length;
-
     summary.innerHTML = `
-      <div class="planning-metrics">
+      <article class="planning-metric">
+        <span>المهام غير المكتملة</span>
+        <strong>${pending.length}</strong>
+        <small>المهام التي تحتاج إلى تنظيم</small>
+      </article>
 
-        <article class="planning-metric">
-          <span>${language === "ar" ? "المهام غير المكتملة" : "Pending tasks"}</span>
-          <strong>${pending.length}</strong>
-          <small>${language === "ar" ? "مهام تحتاج إلى تنظيم" : "Tasks to organize"}</small>
-        </article>
+      <article class="planning-metric">
+        <span>سجلات التعلّم</span>
+        <strong>${totalRecords}</strong>
+        <small>أوقات فعلية تم تسجيلها</small>
+      </article>
 
-        <article class="planning-metric">
-          <span>${language === "ar" ? "سجلات التعلّم" : "Learning records"}</span>
-          <strong>${totalRecords}</strong>
-          <small>${language === "ar" ? "أوقات فعلية مسجلة" : "Recorded actual durations"}</small>
-        </article>
-
-        <article class="planning-metric">
-          <span>${language === "ar" ? "ارتباطات المهام" : "Task dependencies"}</span>
-          <strong>${dependencyCount}</strong>
-          <small>${language === "ar" ? "متطلبات سابقة مرتبطة" : "Linked prerequisites"}</small>
-        </article>
-
-      </div>
+      <article class="planning-metric">
+        <span>ارتباطات المهام</span>
+        <strong>${Object.keys(state.adaptive.dependencies).length}</strong>
+        <small>مهام مرتبطة بمتطلبات سابقة</small>
+      </article>
     `;
 
     if (!pending.length) {
       container.innerHTML = `
         <div class="empty-state">
-          ${language === "ar"
-            ? "ممتاز! أنجزتِ جميع مهامك الحالية. أضيفي مهام جديدة ليقترح المساعد خطة مناسبة."
-            : "Excellent! All current tasks are complete. Add new tasks to generate another plan."}
+          ممتاز! أنجزتِ جميع مهامك الحالية.
+          أضيفي مهام جديدة ليقترح المساعد خطة مناسبة.
         </div>
       `;
 
@@ -2119,18 +1742,34 @@
         state.adaptive.dependencies[task.id] || "";
 
       const dependency = state.tasks.find(
-        item => item.id === dependencyId
+        t => t.id === dependencyId
       );
 
+      const dependencyIncomplete =
+        dependency && !dependency.completed;
+
+      let reason;
+
+      if (dependencyIncomplete) {
+        reason = `تعتمد هذه المهمة على إنجاز: ${escapeHTML(dependency.title)}`;
+      } else if (isOverdue(task)) {
+        reason = "مهمة متأخرة وتحتاج إلى اهتمام.";
+      } else if (daysUntil(task.due) <= 1) {
+        reason = "موعد التسليم قريب.";
+      } else if (task.priority === "high") {
+        reason = "أهمية المهمة مرتفعة.";
+      } else {
+        reason = "اقتراح حسب الأولوية وتاريخ التسليم.";
+      }
+
       const options = state.tasks
-        .filter(item => item.id !== task.id)
-        .map(item => `
+        .filter(t => t.id !== task.id)
+        .map(t => `
           <option
-            value="${escapeHTML(item.id)}"
-            ${item.id === dependencyId ? "selected" : ""}
-          >
-            ${escapeHTML(item.title)}
-            ${item.completed ? " ✓" : ""}
+            value="${escapeHTML(t.id)}"
+            ${t.id === dependencyId ? "selected" : ""}>
+            ${escapeHTML(t.title)}
+            ${t.completed ? " ✓" : ""}
           </option>
         `)
         .join("");
@@ -2139,14 +1778,10 @@
         <article class="adaptive-task-card">
 
           <div class="adaptive-task-heading">
-
-            <span class="adaptive-order">
-              ${index + 1}
-            </span>
+            <span class="adaptive-order">${index + 1}</span>
 
             <div>
               <strong>${escapeHTML(task.title)}</strong>
-
               <small>
                 ${escapeHTML(task.subject)} ·
                 ${escapeHTML(task.type || "أخرى")}
@@ -2156,92 +1791,50 @@
             <span class="priority-pill priority-${escapeHTML(task.priority)}">
               ${priorityLabel(task.priority)}
             </span>
-
           </div>
 
           <p class="adaptive-reason">
-            ✦ ${escapeHTML(adaptiveReason(task))}
+            ✦ ${reason}
           </p>
 
           <div class="adaptive-duration">
-
             <span>
-              ${language === "ar" ? "الوقت الأصلي:" : "Original estimate:"}
-              <strong>${original} ${language === "ar" ? "دقيقة" : "min"}</strong>
+              الوقت الأصلي:
+              <strong>${original} دقيقة</strong>
             </span>
 
             <span>
-              ${language === "ar" ? "تقدير المساعد:" : "Adaptive estimate:"}
-              <strong>${duration} ${language === "ar" ? "دقيقة" : "min"}</strong>
+              تقدير المساعد:
+              <strong>${duration} دقيقة</strong>
             </span>
-
           </div>
 
           <div class="adaptive-dependency">
-
             <label for="dependency-${escapeHTML(task.id)}">
-              ${language === "ar"
-                ? "تعتمد على مهمة سابقة؟"
-                : "Does this task depend on another task?"}
+              تعتمد على مهمة سابقة؟
             </label>
 
             <select
               id="dependency-${escapeHTML(task.id)}"
-              data-adaptive-dependency="${escapeHTML(task.id)}"
-            >
+              data-adaptive-dependency="${escapeHTML(task.id)}">
 
-              <option value="">
-                ${language === "ar"
-                  ? "لا توجد متطلبات سابقة"
-                  : "No prerequisite"}
-              </option>
+              <option value="">لا توجد متطلبات سابقة</option>
 
               ${options}
 
             </select>
-
           </div>
 
-          <div class="adaptive-time-entry">
-
-            <label>
-              ${language === "ar"
-                ? "الوقت الفعلي بالدقائق"
-                : "Actual time in minutes"}
-
-              <input
-                type="number"
-                min="1"
-                max="1440"
-                step="1"
-                value="${duration}"
-                data-actual-duration-input="${escapeHTML(task.id)}"
-                aria-label="${language === "ar" ? "الوقت الفعلي" : "Actual duration"}"
-              >
-
-            </label>
-
-            <button
-              type="button"
-              class="secondary-btn"
-              data-record-duration="${escapeHTML(task.id)}"
-            >
-              ${language === "ar"
-                ? "تسجيل الوقت الفعلي"
-                : "Record actual time"}
-            </button>
-
-          </div>
+          <button
+            type="button"
+            class="secondary-btn"
+            data-record-duration="${escapeHTML(task.id)}">
+            تسجيل الوقت الفعلي
+          </button>
 
         </article>
       `;
     }).join("");
-
-    // Save a clean plan snapshot.
-    state.adaptive.lastPlan =
-      ordered.map(task => task.id);
-
-    save();
   }
 
   // =====================================
@@ -2258,13 +1851,11 @@
 
   function refreshSubjectControls() {
     $("#taskSubject").innerHTML = subjectOptions();
+
     $("#sessionSubject").innerHTML = subjectOptions();
 
     $("#subjectFilter").innerHTML = `
-      <option value="all">
-        ${language === "ar" ? "كل المواد" : "All subjects"}
-      </option>
-
+      <option value="all">كل المواد</option>
       ${subjectOptions()}
     `;
   }
@@ -2281,17 +1872,14 @@
     $("#taskId").value = task?.id || "";
 
     $("#taskModalTitle").textContent =
-      task
-        ? (language === "ar" ? "تعديل المهمة" : "Edit task")
-        : (language === "ar" ? "إضافة مهمة" : "Add task");
+      task ? "تعديل المهمة" : "إضافة مهمة";
 
     $("#taskTitle").value = task?.title || "";
 
     $("#taskSubject").value =
       task?.subject || subjects[0];
 
-    $("#taskDue").value =
-      task?.due || today();
+    $("#taskDue").value = task?.due || today();
 
     $("#taskPriority").value =
       task?.priority || "medium";
@@ -2300,8 +1888,7 @@
       task?.type || "واجب";
 
     $("#taskDuration").value =
-      task?.estimatedMinutes ||
-      defaultDuration(task?.type || "واجب");
+      task?.estimatedMinutes || defaultDuration(task?.type || "واجب");
 
     $("#taskNotes").value =
       task?.notes || "";
@@ -2317,9 +1904,7 @@
     $("#sessionId").value = session?.id || "";
 
     $("#sessionModalTitle").textContent =
-      session
-        ? (language === "ar" ? "تعديل الجلسة" : "Edit session")
-        : (language === "ar" ? "إضافة جلسة مذاكرة" : "Add study session");
+      session ? "تعديل الجلسة" : "إضافة جلسة مذاكرة";
 
     $("#sessionTitle").value =
       session?.title || "";
@@ -2343,11 +1928,13 @@
   // SAVE TASK
   // =====================================
 
-  $("#taskForm").addEventListener("submit", event => {
-    event.preventDefault();
+  $("#taskForm").addEventListener("submit", e => {
+    e.preventDefault();
 
     const id = $("#taskId").value;
+
     const title = $("#taskTitle").value.trim();
+
     const due = $("#taskDue").value;
 
     const estimatedMinutes = Number(
@@ -2356,9 +1943,7 @@
 
     if (!title || !due) {
       $("#taskError").textContent =
-        language === "ar"
-          ? "تأكدي من إدخال اسم المهمة وتاريخ التسليم."
-          : "Enter the task title and deadline.";
+        "تأكدي من إدخال اسم المهمة وتاريخ التسليم.";
 
       return;
     }
@@ -2369,15 +1954,13 @@
       estimatedMinutes > 1440
     ) {
       $("#taskError").textContent =
-        language === "ar"
-          ? "أدخلي وقتًا بين 5 و1440 دقيقة."
-          : "Enter a duration between 5 and 1440 minutes.";
+        "أدخلي وقتًا بين 5 و1440 دقيقة.";
 
       return;
     }
 
     const old = id
-      ? state.tasks.find(task => task.id === id)
+      ? state.tasks.find(t => t.id === id)
       : null;
 
     const task = {
@@ -2395,22 +1978,14 @@
 
     if (id) {
       state.tasks = state.tasks.map(
-        item => item.id === id ? task : item
+        t => t.id === id ? task : t
       );
 
-      notify(
-        language === "ar"
-          ? "تم تحديث المهمة بنجاح."
-          : "Task updated successfully."
-      );
+      notify("تم تحديث المهمة بنجاح.");
     } else {
       state.tasks.push(task);
 
-      notify(
-        language === "ar"
-          ? "انضافت المهمة! بالتوفيق ✨"
-          : "Task added successfully! ✨"
-      );
+      notify("انضافت المهمة! بالتوفيق ✨");
     }
 
     save();
@@ -2418,25 +1993,24 @@
     closeModal("taskModal");
 
     renderAll();
-    renderResources();
   });
 
   // =====================================
   // SAVE STUDY SESSION
   // =====================================
 
-  $("#sessionForm").addEventListener("submit", event => {
-    event.preventDefault();
+  $("#sessionForm").addEventListener("submit", e => {
+    e.preventDefault();
 
     const id = $("#sessionId").value;
+
     const start = $("#sessionStart").value;
+
     const end = $("#sessionEnd").value;
 
     if (end <= start) {
       $("#sessionError").textContent =
-        language === "ar"
-          ? "وقت النهاية لازم يكون بعد وقت البداية."
-          : "End time must be later than start time.";
+        "وقت النهاية لازم يكون بعد وقت البداية.";
 
       return;
     }
@@ -2452,31 +2026,21 @@
 
     if (!session.title || !session.date) {
       $("#sessionError").textContent =
-        language === "ar"
-          ? "أكملي البيانات المطلوبة."
-          : "Complete the required fields.";
+        "أكملي البيانات المطلوبة.";
 
       return;
     }
 
     if (id) {
       state.sessions = state.sessions.map(
-        item => item.id === id ? session : item
+        s => s.id === id ? session : s
       );
 
-      notify(
-        language === "ar"
-          ? "تم تحديث الجلسة."
-          : "Session updated."
-      );
+      notify("تم تحديث الجلسة.");
     } else {
       state.sessions.push(session);
 
-      notify(
-        language === "ar"
-          ? "تمت إضافة جلسة المذاكرة."
-          : "Study session added."
-      );
+      notify("تمت إضافة جلسة المذاكرة.");
     }
 
     save();
@@ -2490,30 +2054,24 @@
   // CLICK EVENTS
   // =====================================
 
-  document.addEventListener("click", event => {
-    const recordButton = event.target.closest(
+  document.addEventListener("click", e => {
+    const recordButton = e.target.closest(
       "[data-record-duration]"
     );
 
     if (recordButton) {
-      const taskId = recordButton.dataset.recordDuration;
-
-      const input = document.querySelector(
-        `[data-actual-duration-input="${CSS.escape(taskId)}"]`
+      recordActualDuration(
+        recordButton.dataset.recordDuration
       );
-
-      recordActualDuration(taskId, input);
 
       return;
     }
 
-    const toggle = event.target.closest(
-      "[data-toggle-task]"
-    );
+    const toggle = e.target.closest("[data-toggle-task]");
 
     if (toggle) {
       const task = state.tasks.find(
-        item => item.id === toggle.dataset.toggleTask
+        x => x.id === toggle.dataset.toggleTask
       );
 
       if (task) {
@@ -2525,123 +2083,91 @@
 
         notify(
           task.completed
-            ? (language === "ar"
-                ? "أحسنتِ! تم إنجاز المهمة ✓"
-                : "Task completed ✓")
-            : (language === "ar"
-                ? "تمت إعادة المهمة للقائمة."
-                : "Task returned to the list.")
+            ? "أحسنتِ! تم إنجاز المهمة ✓"
+            : "تمت إعادة المهمة للقائمة."
         );
       }
 
       return;
     }
 
-    const edit = event.target.closest("[data-edit-task]");
+    const edit = e.target.closest("[data-edit-task]");
 
     if (edit) {
       openTaskEditor(
         state.tasks.find(
-          task => task.id === edit.dataset.editTask
+          t => t.id === edit.dataset.editTask
         )
       );
 
       return;
     }
 
-    const del = event.target.closest("[data-delete-task]");
+    const del = e.target.closest("[data-delete-task]");
 
     if (del) {
-      if (confirm(
-        language === "ar"
-          ? "متأكدة من حذف هذه المهمة؟"
-          : "Are you sure you want to delete this task?"
-      )) {
-        const taskId = del.dataset.deleteTask;
-
+      if (confirm("متأكدة من حذف هذه المهمة؟")) {
         state.tasks = state.tasks.filter(
-          task => task.id !== taskId
+          t => t.id !== del.dataset.deleteTask
         );
-
-        cleanTaskDependencies(taskId);
 
         save();
 
         renderAll();
-        renderResources();
 
-        notify(
-          language === "ar"
-            ? "تم حذف المهمة."
-            : "Task deleted."
-        );
+        notify("تم حذف المهمة.");
       }
 
       return;
     }
 
-    const editSession = event.target.closest(
-      "[data-edit-session]"
-    );
+    const editS = e.target.closest("[data-edit-session]");
 
-    if (editSession) {
+    if (editS) {
       openSessionEditor(
         state.sessions.find(
-          session => session.id === editSession.dataset.editSession
+          s => s.id === editS.dataset.editSession
         )
       );
 
       return;
     }
 
-    const deleteSession = event.target.closest(
-      "[data-delete-session]"
-    );
+    const delS = e.target.closest("[data-delete-session]");
 
-    if (deleteSession) {
-      if (confirm(
-        language === "ar"
-          ? "متأكدة من حذف جلسة المذاكرة؟"
-          : "Are you sure you want to delete this session?"
-      )) {
+    if (delS) {
+      if (confirm("متأكدة من حذف جلسة المذاكرة؟")) {
         state.sessions = state.sessions.filter(
-          session => session.id !== deleteSession.dataset.deleteSession
+          s => s.id !== delS.dataset.deleteSession
         );
 
         save();
 
         renderAll();
 
-        notify(
-          language === "ar"
-            ? "تم حذف الجلسة."
-            : "Session deleted."
-        );
+        notify("تم حذف الجلسة.");
       }
 
       return;
     }
 
-    const go = event.target.closest("[data-go]");
+    const go = e.target.closest("[data-go]");
 
     if (go) {
       setView(go.dataset.go);
       return;
     }
 
-    const close = event.target.closest("[data-close]");
+    const close = e.target.closest("[data-close]");
 
     if (close) {
       closeModal(close.dataset.close);
     }
   });
 
-  // =====================================
-  // DEPENDENCY CHANGES
-  // =====================================
-
-  document.addEventListener("change", event => {
-    const select = event.target.closest(
+  // Adaptive dependency changes
+  document.addEventListener("change", e => {
+    const select = e.target.closest(
       "[data-adaptive-dependency]"
     );
 
@@ -2687,31 +2213,31 @@
     () => openSessionEditor()
   );
 
-  $$(".nav-link[data-view]").forEach(button => {
-    button.addEventListener(
+  $$(".nav-link[data-view]").forEach(b =>
+    b.addEventListener(
       "click",
-      () => setView(button.dataset.view)
-    );
-  });
+      () => setView(b.dataset.view)
+    )
+  );
 
   $("#menuToggle").addEventListener(
     "click",
     () => $("#sidebar").classList.toggle("open")
   );
 
-  $$(".modal-backdrop").forEach(backdrop => {
-    backdrop.addEventListener("click", event => {
-      if (event.target === backdrop) {
+  $$(".modal-backdrop").forEach(backdrop =>
+    backdrop.addEventListener("click", e => {
+      if (e.target === backdrop) {
         closeModal(backdrop.id);
       }
-    });
-  });
+    })
+  );
 
-  document.addEventListener("keydown", event => {
-    if (event.key === "Escape") {
-      $$(".modal-backdrop.open").forEach(modal => {
-        closeModal(modal.id);
-      });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") {
+      $$(".modal-backdrop.open").forEach(
+        m => closeModal(m.id)
+      );
     }
   });
 
@@ -2721,9 +2247,7 @@
 
   $("#editProfileBtn").addEventListener("click", () => {
     const name = prompt(
-      language === "ar"
-        ? "اكتبي الاسم الذي يظهر في لوحة التحكم:"
-        : "Enter the name shown on your dashboard:",
+      "اكتبي الاسم الذي يظهر في لوحة التحكم:",
       state.profile || ""
     );
 
@@ -2734,17 +2258,13 @@
 
       renderProfile();
 
-      notify(
-        language === "ar"
-          ? "تم تحديث الاسم."
-          : "Profile updated."
-      );
+      notify("تم تحديث الاسم.");
     }
   });
 
   function renderProfile() {
     $("#profileName").textContent =
-      state.profile || (language === "ar" ? "طالبة" : "Student");
+      state.profile || "طالبة";
 
     $("#avatar").textContent =
       (state.profile || "S").trim().charAt(0).toUpperCase();
@@ -2759,36 +2279,6 @@
   // LANGUAGE
   // =====================================
 
-  function updateLanguageLabels() {
-    const activeView = $(".view.active");
-
-    const activeName = activeView
-      ? activeView.id.replace(/View$/, "")
-      : "dashboard";
-
-    $("#currentSection").textContent =
-      t(activeName);
-
-    $("#todayLabel").textContent =
-      new Intl.DateTimeFormat(
-        language === "ar" ? "ar-SA" : "en-US",
-        {
-          weekday: "long",
-          day: "numeric",
-          month: "long"
-        }
-      ).format(new Date());
-
-    $("#taskSearch").placeholder = t("search");
-
-    const taskFilter = $("#taskFilter");
-
-    taskFilter.options[0].textContent = t("all");
-    taskFilter.options[1].textContent = t("pending");
-    taskFilter.options[2].textContent = t("completed");
-    taskFilter.options[3].textContent = t("overdue");
-  }
-
   $("#languageBtn").addEventListener("click", () => {
     language = language === "ar" ? "en" : "ar";
 
@@ -2800,12 +2290,33 @@
     document.body.dir =
       language === "ar" ? "rtl" : "ltr";
 
-    updateLanguageLabels();
+    const activeView = $(".view.active");
 
-    refreshSubjectControls();
+    const activeName = activeView
+      ? activeView.id.replace(/View$/, "")
+      : "dashboard";
+
+    $("#currentSection").textContent =
+      translations[language][activeName] ||
+      translations[language].dashboard;
+
+    $("#todayLabel").textContent =
+      new Intl.DateTimeFormat(
+        language === "ar" ? "ar-SA" : "en-US",
+        {
+          weekday: "long",
+          day: "numeric",
+          month: "long"
+        }
+      ).format(new Date());
+
+    $("#taskSearch").placeholder =
+      translations[language].search;
 
     renderProfile();
+
     renderAll();
+
     renderResources();
 
     notify(
@@ -2830,13 +2341,10 @@
 
   renderProfile();
 
+  // Connect the adaptive assistant to its HTML page
   ensureAdaptiveInterface();
 
   renderAll();
-
-  renderResources();
-
-  checkDeadlineReminders();
 
   $("#generateResourcesBtn").addEventListener(
     "click",

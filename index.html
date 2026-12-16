@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 
@@ -68,11 +67,6 @@
 
       <button class="nav-link" data-view="deadlines">
         <span>◷</span> المواعيد النهائية
-      </button>
-
-      <!-- SMART ACADEMIC PLANNING -->
-      <button class="nav-link" data-view="planning">
-        <span>▥</span> التخطيط الأكاديمي الذكي
       </button>
 
       <button class="nav-link" data-view="resources">
@@ -192,6 +186,222 @@
 
       </div>
 
+
+      <!-- SMART ACADEMIC PLANNING -->
+
+      <section class="planning-overview">
+
+        <div class="planning-title">
+
+          <div>
+            <span class="eyebrow">SMART ACADEMIC INTELLIGENCE</span>
+
+            <h2>التخطيط الأكاديمي الذكي</h2>
+
+            <p>
+              تحليل عبء المهام ومساعدتك على تنظيم وقتك الدراسي.
+            </p>
+          </div>
+
+          <span class="planning-badge">✦ تحليل ذكي</span>
+
+        </div>
+
+
+        <!-- PLANNING METRICS -->
+
+        <div class="planning-metrics">
+
+          <article class="planning-metric">
+
+            <span>العبء الدراسي الأسبوعي</span>
+
+            <strong id="weeklyWorkload">0</strong>
+
+            <small id="weeklyTaskCount">
+              المهام غير المكتملة هذا الأسبوع
+            </small>
+
+          </article>
+
+
+          <article class="planning-metric">
+
+            <span>أكثر الأيام ازدحامًا</span>
+
+            <strong id="busiestDay">—</strong>
+
+            <small id="busiestDayLoad">
+              لا توجد مهام هذا الأسبوع
+            </small>
+
+          </article>
+
+
+          <article class="planning-metric">
+
+            <span>تعارض المواعيد</span>
+
+            <strong id="deadlineConflicts">0</strong>
+
+            <small>أيام فيها مهمتان أو أكثر</small>
+
+          </article>
+
+
+          <article class="planning-metric">
+
+            <span>مؤشر الضغط الدراسي</span>
+
+            <strong id="academicPressure">0%</strong>
+
+            <div class="pressure-track">
+              <span id="pressureBar"></span>
+            </div>
+
+            <small id="pressureDescription">
+              لا توجد مهام معلّقة حاليًا.
+            </small>
+
+          </article>
+
+        </div>
+
+
+        <!-- PLANNING CHARTS -->
+
+        <div class="planning-charts">
+
+          <article class="planning-chart-card">
+
+            <div class="chart-heading">
+
+              <div>
+                <h3>توزيع عبء العمل الأسبوعي</h3>
+                <p>الوقت التقديري للمهام حسب يوم الاستحقاق</p>
+              </div>
+
+              <span class="chart-unit">دقيقة</span>
+
+            </div>
+
+            <div
+              class="workload-chart"
+              id="weeklyWorkloadChart">
+            </div>
+
+          </article>
+
+
+          <article class="planning-chart-card">
+
+            <div class="chart-heading">
+
+              <div>
+                <h3>توزيع المهام حسب المادة</h3>
+                <p>المهام غير المكتملة لكل مادة</p>
+              </div>
+
+            </div>
+
+            <div
+              class="subject-chart"
+              id="subjectWorkloadChart">
+            </div>
+
+          </article>
+
+        </div>
+
+
+        <!-- SMART INSIGHT -->
+
+        <div class="planning-insight" id="planningInsight">
+
+          <span>✦</span>
+
+          <p>
+            ستظهر هنا ملاحظات تساعدك على تنظيم عبء المهام.
+          </p>
+
+        </div>
+
+      </section>
+
+
+<!-- ACADEMIC INTELLIGENCE DASHBOARD -->
+
+<section class="academic-insights" id="academicInsights">
+
+  <div class="planning-title">
+    <div>
+      <span class="eyebrow">YOUR ACADEMIC INSIGHTS</span>
+      <h2>رؤى أكاديمية ذكية</h2>
+      <p>توصيات مبنية على بياناتك الدراسية الفعلية.</p>
+    </div>
+    <span class="planning-badge">✦ Smart Insights</span>
+  </div>
+
+  <div class="academic-insights-grid">
+
+    <!-- SMART RECOMMENDATIONS -->
+    <article class="insight-card recommendations-card">
+
+      <div class="insight-card-heading">
+        <span class="insight-icon">✧</span>
+        <div>
+          <h3>Smart Recommendations</h3>
+          <p>توصياتك الأكاديمية</p>
+        </div>
+      </div>
+
+      <div id="smartRecommendations" aria-live="polite">
+        <div class="empty-state">
+          جاري تحليل بياناتك الدراسية...
+        </div>
+      </div>
+
+    </article>
+
+    <!-- NEXT BEST ACTION -->
+    <article class="insight-card next-action-card">
+
+      <div class="insight-card-heading">
+        <span class="insight-icon">◎</span>
+        <div>
+          <h3>Next Best Action</h3>
+          <p>خطوتك الدراسية القادمة</p>
+        </div>
+      </div>
+
+      <div id="nextBestAction" aria-live="polite">
+        <div class="empty-state">
+          ستظهر هنا المهمة الأنسب للبدء بها.
+        </div>
+      </div>
+
+    </article>
+
+    <!-- ENCOURAGEMENT -->
+    <article class="insight-card encouragement-card">
+
+      <div class="insight-card-heading">
+        <span class="insight-icon">♡</span>
+        <div>
+          <h3>Encouragement</h3>
+          <p>مساحة إيجابية لإنجازك</p>
+        </div>
+      </div>
+
+      <div id="academicEncouragement" aria-live="polite">
+        <p>كل خطوة صغيرة تستحق التقدير.</p>
+      </div>
+
+    </article>
+
+  </div>
+
+</section>
 
       <!-- DASHBOARD PANELS -->
 
@@ -443,264 +653,6 @@
         <div id="allDeadlinesList" class="deadline-timeline"></div>
 
       </div>
-
-    </section>
-
-
-    <!-- ================================= -->
-    <!-- SMART ACADEMIC PLANNING -->
-    <!-- ================================= -->
-
-    <section class="view" id="planningView">
-
-      <div class="page-heading">
-
-        <div>
-          <span class="eyebrow">SMART ACADEMIC INTELLIGENCE</span>
-          <h1>التخطيط الأكاديمي الذكي</h1>
-          <p>
-            حلّلي عبء مهامك، واكتشفي توزيع وقتك، وخططي لدراستك بذكاء.
-          </p>
-        </div>
-
-        <span class="planning-badge">✦ Smart Planning</span>
-
-      </div>
-
-
-      <!-- PLANNING OVERVIEW -->
-
-      <section class="planning-overview">
-
-        <div class="planning-title">
-
-          <div>
-            <span class="eyebrow">ACADEMIC PERFORMANCE</span>
-            <h2>نظرة عامة على أدائك الدراسي</h2>
-            <p>
-              تحليل عبء المهام ومساعدتك على تنظيم وقتك الدراسي.
-            </p>
-          </div>
-
-        </div>
-
-
-        <!-- PLANNING METRICS -->
-
-        <div class="planning-metrics">
-
-          <article class="planning-metric">
-
-            <span>العبء الدراسي الأسبوعي</span>
-
-            <strong id="weeklyWorkload">0</strong>
-
-            <small id="weeklyTaskCount">
-              المهام غير المكتملة هذا الأسبوع
-            </small>
-
-          </article>
-
-
-          <article class="planning-metric">
-
-            <span>أكثر الأيام ازدحامًا</span>
-
-            <strong id="busiestDay">—</strong>
-
-            <small id="busiestDayLoad">
-              لا توجد مهام هذا الأسبوع
-            </small>
-
-          </article>
-
-
-          <article class="planning-metric">
-
-            <span>تعارض المواعيد</span>
-
-            <strong id="deadlineConflicts">0</strong>
-
-            <small>أيام فيها مهمتان أو أكثر</small>
-
-          </article>
-
-
-          <article class="planning-metric">
-
-            <span>مؤشر الضغط الدراسي</span>
-
-            <strong id="academicPressure">0%</strong>
-
-            <div class="pressure-track">
-              <span id="pressureBar"></span>
-            </div>
-
-            <small id="pressureDescription">
-              لا توجد مهام معلّقة حاليًا.
-            </small>
-
-          </article>
-
-        </div>
-
-
-        <!-- PLANNING CHARTS -->
-
-        <div class="planning-charts">
-
-          <article class="planning-chart-card">
-
-            <div class="chart-heading">
-
-              <div>
-                <h3>توزيع عبء العمل الأسبوعي</h3>
-                <p>الوقت التقديري للمهام حسب يوم الاستحقاق</p>
-              </div>
-
-              <span class="chart-unit">دقيقة</span>
-
-            </div>
-
-            <div
-              class="workload-chart"
-              id="weeklyWorkloadChart">
-            </div>
-
-          </article>
-
-
-          <article class="planning-chart-card">
-
-            <div class="chart-heading">
-
-              <div>
-                <h3>توزيع المهام حسب المادة</h3>
-                <p>المهام غير المكتملة لكل مادة</p>
-              </div>
-
-            </div>
-
-            <div
-              class="subject-chart"
-              id="subjectWorkloadChart">
-            </div>
-
-          </article>
-
-        </div>
-
-
-        <!-- SMART INSIGHT -->
-
-        <div class="planning-insight" id="planningInsight">
-
-          <span>✦</span>
-
-          <p>
-            ستظهر هنا ملاحظات تساعدك على تنظيم عبء المهام.
-          </p>
-
-        </div>
-
-      </section>
-
-
-      <!-- ACADEMIC INTELLIGENCE DASHBOARD -->
-
-      <section class="academic-insights" id="academicInsights">
-
-        <div class="planning-title">
-
-          <div>
-            <span class="eyebrow">YOUR ACADEMIC INSIGHTS</span>
-            <h2>رؤى أكاديمية ذكية</h2>
-            <p>توصيات مبنية على بياناتك الدراسية الفعلية.</p>
-          </div>
-
-          <span class="planning-badge">✦ Smart Insights</span>
-
-        </div>
-
-
-        <div class="academic-insights-grid">
-
-          <!-- SMART RECOMMENDATIONS -->
-
-          <article class="insight-card recommendations-card">
-
-            <div class="insight-card-heading">
-
-              <span class="insight-icon">✧</span>
-
-              <div>
-                <h3>Smart Recommendations</h3>
-                <p>توصياتك الأكاديمية</p>
-              </div>
-
-            </div>
-
-            <div id="smartRecommendations" aria-live="polite">
-
-              <div class="empty-state">
-                جاري تحليل بياناتك الدراسية...
-              </div>
-
-            </div>
-
-          </article>
-
-
-          <!-- NEXT BEST ACTION -->
-
-          <article class="insight-card next-action-card">
-
-            <div class="insight-card-heading">
-
-              <span class="insight-icon">◎</span>
-
-              <div>
-                <h3>Next Best Action</h3>
-                <p>خطوتك الدراسية القادمة</p>
-              </div>
-
-            </div>
-
-            <div id="nextBestAction" aria-live="polite">
-
-              <div class="empty-state">
-                ستظهر هنا المهمة الأنسب للبدء بها.
-              </div>
-
-            </div>
-
-          </article>
-
-
-          <!-- ENCOURAGEMENT -->
-
-          <article class="insight-card encouragement-card">
-
-            <div class="insight-card-heading">
-
-              <span class="insight-icon">♡</span>
-
-              <div>
-                <h3>Encouragement</h3>
-                <p>مساحة إيجابية لإنجازك</p>
-              </div>
-
-            </div>
-
-            <div id="academicEncouragement" aria-live="polite">
-              <p>كل خطوة صغيرة تستحق التقدير.</p>
-            </div>
-
-          </article>
-
-        </div>
-
-      </section>
 
     </section>
 
@@ -1124,4 +1076,3 @@
 
 </body>
 </html>
-```
