@@ -708,3 +708,88 @@ body[dir="ltr"]{font-family:"Poppins","Tajawal",sans-serif}body[dir="ltr"] .side
     padding: 14px;
   }
 }
+/* Adaptive Assistant — Actual Duration Input */
+
+.adaptive-duration-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #f0eef4;
+}
+
+.adaptive-duration-input input {
+  width: 100px;
+  padding: 9px 11px;
+  border: 1px solid #eae7ef;
+  border-radius: 9px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.adaptive-duration-input button {
+  border: 0;
+  border-radius: 9px;
+  padding: 9px 12px;
+  background: #eeeafb;
+  color: #7569a9;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.adaptive-duration-input button:hover {
+  background: #e5e0f6;
+}
+
+.adaptive-duration-input small {
+  color: #9995a4;
+  font-size: 10px;
+}
+/* In-App Academic Reminders */
+
+.academic-reminder {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 13px 15px;
+  margin: 12px 0;
+  border-radius: 12px;
+  background: #fff8e8;
+  border: 1px solid #f3e8c8;
+  color: #8e7947;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.academic-reminder.overdue {
+  background: #fff1ed;
+  border-color: #f4ddd6;
+  color: #ae7568;
+}
+
+.academic-reminder.success {
+  background: #edf8f1;
+  border-color: #dcefe3;
+  color: #6e9b7e;
+}
+@media(max-width:600px) {
+  .adaptive-duration-input {
+    align-items: stretch;
+  }
+
+  .adaptive-duration-input input {
+    flex: 1;
+    min-width: 80px;
+  }
+
+  .adaptive-duration-input button {
+    flex: 1;
+  }
+
+  .adaptive-task-card:hover {
+    transform: none;
+  }
+}
