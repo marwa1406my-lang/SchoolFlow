@@ -200,6 +200,7 @@
       schedule: "جدول المذاكرة",
       deadlines: "المواعيد النهائية",
       resources: "مصادر التعلّم الذكية",
+      adaptive: "المساعد الأكاديمي التكيفي",
       welcome: "صباح الإنجاز! ✨",
       welcome2: "مساحة هادئة لإنجاز أكبر",
       search: "ابحثي عن مهمة أو مادة...",
@@ -216,6 +217,7 @@
       schedule: "Study Schedule",
       deadlines: "Deadlines",
       resources: "Smart Learning Resources",
+      adaptive: "Adaptive Academic Assistant",
       welcome: "A productive day! ✨",
       welcome2: "A calm space to get more done",
       search: "Search tasks or subjects...",
@@ -341,6 +343,10 @@
     el.setAttribute("aria-hidden", "true");
   }
 
+  // =====================================
+  // NAVIGATION
+  // =====================================
+
   function setView(name) {
     $$(".view").forEach(v =>
       v.classList.toggle("active", v.id === `${name}View`)
@@ -351,7 +357,7 @@
     );
 
     $("#currentSection").textContent =
-      translations[language][name];
+      translations[language][name] || name;
 
     $("#sidebar").classList.remove("open");
 
@@ -359,6 +365,10 @@
     if (name === "schedule") renderSessions();
     if (name === "deadlines") renderDeadlines();
     if (name === "resources") renderResources();
+
+    if (name === "adaptive") {
+      renderAdaptiveAssistant();
+    }
 
     window.scrollTo({
       top: 0,
@@ -611,8 +621,6 @@
           ? "لا توجد مهام هذا الأسبوع"
           : "No tasks this week";
     }
-
-    renderAdaptiveAssistant();
 
     // Deadline clusters
     const conflicts = days.filter(
@@ -1230,61 +1238,28 @@
   // ADAPTIVE ACADEMIC ASSISTANT
   // =====================================
 
-  // Create the assistant interface without changing index.html
+  // Connect the existing HTML interface.
+  // The assistant is no longer created inside the dashboard.
   function ensureAdaptiveInterface() {
-    if ($("#adaptiveAssistant")) return;
+    const assistant = $("#adaptiveAssistant");
+    const refreshButton = $("#adaptiveRefreshBtn");
 
-    const planning = $(".planning-overview");
+    if (!assistant || !refreshButton) return;
 
-    if (!planning) return;
+    // Prevent attaching the same event more than once
+    if (refreshButton.dataset.bound === "true") return;
 
-    const section = document.createElement("section");
+    refreshButton.dataset.bound = "true";
 
-    section.id = "adaptiveAssistant";
-    section.className = "adaptive-assistant";
+    refreshButton.addEventListener("click", () => {
+      generateAdaptivePlan();
 
-    section.innerHTML = `
-      <div class="planning-title">
-        <div>
-          <span class="eyebrow">ADAPTIVE LEARNING INTELLIGENCE</span>
-          <h2>المساعد الأكاديمي التكيفي</h2>
-          <p>
-            يتعلم من الوقت الفعلي الذي تسجلينه ويعيد تنظيم اقتراحاته.
-          </p>
-        </div>
-
-        <span class="planning-badge">✦ Adaptive AI</span>
-      </div>
-
-      <div class="adaptive-summary" id="adaptiveSummary"></div>
-
-      <div class="adaptive-actions">
-        <button
-          type="button"
-          class="primary-btn"
-          id="adaptiveRefreshBtn">
-          ✧ تحديث الخطة الذكية
-        </button>
-      </div>
-
-      <div id="adaptivePlan" class="adaptive-plan"></div>
-    `;
-
-    const insight = $("#planningInsight");
-
-    if (insight) {
-      insight.insertAdjacentElement("afterend", section);
-    } else {
-      planning.appendChild(section);
-    }
-
-    $("#adaptiveRefreshBtn").addEventListener(
-      "click",
-      () => {
-        generateAdaptivePlan();
-        notify("تم تحديث الخطة التكيفية ✨");
-      }
-    );
+      notify(
+        language === "ar"
+          ? "تم تحديث الخطة التكيفية ✨"
+          : "Adaptive plan updated ✨"
+      );
+    });
   }
 
   // Estimate duration using the student's recorded history
@@ -1468,8 +1443,6 @@
 
   // Render the adaptive assistant
   function renderAdaptiveAssistant() {
-    ensureAdaptiveInterface();
-
     const container = $("#adaptivePlan");
     const summary = $("#adaptiveSummary");
 
@@ -2077,7 +2050,14 @@
     document.body.dir =
       language === "ar" ? "rtl" : "ltr";
 
+    const activeView = $(".view.active");
+
+    const activeName = activeView
+      ? activeView.id.replace(/View$/, "")
+      : "dashboard";
+
     $("#currentSection").textContent =
+      translations[language][activeName] ||
       translations[language].dashboard;
 
     $("#todayLabel").textContent =
@@ -2120,6 +2100,9 @@
   refreshSubjectControls();
 
   renderProfile();
+
+  // Connect the adaptive assistant to its HTML page
+  ensureAdaptiveInterface();
 
   renderAll();
 
