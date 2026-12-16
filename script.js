@@ -175,6 +175,21 @@
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }
 
+  // =====================================
+  // ADAPTIVE ASSISTANT DATA
+  // =====================================
+
+  state.adaptive = state.adaptive || {};
+
+  state.adaptive.actualDurations =
+    state.adaptive.actualDurations || {};
+
+  state.adaptive.dependencies =
+    state.adaptive.dependencies || {};
+
+  state.adaptive.lastPlan =
+    state.adaptive.lastPlan || [];
+
   let language = "ar";
   let toastTimer;
 
@@ -214,6 +229,9 @@
 
   const save = () =>
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+  // Save the initialized adaptive data after save is defined
+  save();
 
   const escapeHTML = (str = "") =>
     String(str).replace(/[&<>"']/g, c => ({
@@ -593,6 +611,8 @@
           ? "لا توجد مهام هذا الأسبوع"
           : "No tasks this week";
     }
+
+    renderAdaptiveAssistant();
 
     // Deadline clusters
     const conflicts = days.filter(
@@ -1207,6 +1227,404 @@
   }
 
   // =====================================
+  // ADAPTIVE ACADEMIC ASSISTANT
+  // =====================================
+
+  // Create the assistant interface without changing index.html
+  function ensureAdaptiveInterface() {
+    if ($("#adaptiveAssistant")) return;
+
+    const planning = $(".planning-overview");
+
+    if (!planning) return;
+
+    const section = document.createElement("section");
+
+    section.id = "adaptiveAssistant";
+    section.className = "adaptive-assistant";
+
+    section.innerHTML = `
+      <div class="planning-title">
+        <div>
+          <span class="eyebrow">ADAPTIVE LEARNING INTELLIGENCE</span>
+          <h2>المساعد الأكاديمي التكيفي</h2>
+          <p>
+            يتعلم من الوقت الفعلي الذي تسجلينه ويعيد تنظيم اقتراحاته.
+          </p>
+        </div>
+
+        <span class="planning-badge">✦ Adaptive AI</span>
+      </div>
+
+      <div class="adaptive-summary" id="adaptiveSummary"></div>
+
+      <div class="adaptive-actions">
+        <button
+          type="button"
+          class="primary-btn"
+          id="adaptiveRefreshBtn">
+          ✧ تحديث الخطة الذكية
+        </button>
+      </div>
+
+      <div id="adaptivePlan" class="adaptive-plan"></div>
+    `;
+
+    const insight = $("#planningInsight");
+
+    if (insight) {
+      insight.insertAdjacentElement("afterend", section);
+    } else {
+      planning.appendChild(section);
+    }
+
+    $("#adaptiveRefreshBtn").addEventListener(
+      "click",
+      () => {
+        generateAdaptivePlan();
+        notify("تم تحديث الخطة التكيفية ✨");
+      }
+    );
+  }
+
+  // Estimate duration using the student's recorded history
+  function adaptiveDuration(task) {
+    const records =
+      state.adaptive.actualDurations[task.type] || [];
+
+    if (!records.length) {
+      return Number(task.estimatedMinutes) ||
+        defaultDuration(task.type);
+    }
+
+    const sorted = [...records].sort((a, b) => a - b);
+
+    const middle = Math.floor(sorted.length / 2);
+
+    const median = sorted.length % 2
+      ? sorted[middle]
+      : (sorted[middle - 1] + sorted[middle]) / 2;
+
+    // Blend the original estimate with actual experience
+    const original =
+      Number(task.estimatedMinutes) ||
+      defaultDuration(task.type);
+
+    return Math.max(
+      5,
+      Math.round((original * 0.35) + (median * 0.65))
+    );
+  }
+
+  // Record the actual time spent on a task
+  function recordActualDuration(taskId) {
+    const task = state.tasks.find(t => t.id === taskId);
+
+    if (!task) return;
+
+    const suggested = adaptiveDuration(task);
+
+    const answer = prompt(
+      `كم دقيقة استغرقت منك المهمة؟\nالوقت التقديري الحالي: ${suggested} دقيقة`,
+      String(suggested)
+    );
+
+    if (answer === null) return;
+
+    const minutes = Number(answer);
+
+    if (
+      !Number.isFinite(minutes) ||
+      minutes < 1 ||
+      minutes > 1440
+    ) {
+      notify("أدخلي وقتًا صحيحًا بين 1 و1440 دقيقة.");
+      return;
+    }
+
+    const type = task.type || "أخرى";
+
+    if (!Array.isArray(state.adaptive.actualDurations[type])) {
+      state.adaptive.actualDurations[type] = [];
+    }
+
+    state.adaptive.actualDurations[type].push(minutes);
+
+    // Keep the latest 20 records for each task type
+    state.adaptive.actualDurations[type] =
+      state.adaptive.actualDurations[type].slice(-20);
+
+    save();
+
+    renderAdaptiveAssistant();
+
+    notify("تم تسجيل الوقت وتحديث تعلّم المساعد ✨");
+  }
+
+  // Check whether adding a dependency would create a cycle
+  function createsDependencyCycle(taskId, dependencyId) {
+    let current = dependencyId;
+    const visited = new Set();
+
+    while (current) {
+      if (current === taskId) return true;
+
+      if (visited.has(current)) return true;
+
+      visited.add(current);
+
+      current = state.adaptive.dependencies[current];
+    }
+
+    return false;
+  }
+
+  // Update task dependency
+  function updateTaskDependency(taskId, dependencyId) {
+    if (!taskId) return;
+
+    if (!dependencyId) {
+      delete state.adaptive.dependencies[taskId];
+    } else {
+      if (taskId === dependencyId) {
+        notify("لا يمكن ربط المهمة بنفسها.");
+        renderAdaptiveAssistant();
+        return;
+      }
+
+      if (createsDependencyCycle(taskId, dependencyId)) {
+        notify("هذا الربط يسبب تعارضًا في ترتيب المهام.");
+        renderAdaptiveAssistant();
+        return;
+      }
+
+      state.adaptive.dependencies[taskId] = dependencyId;
+    }
+
+    save();
+
+    generateAdaptivePlan();
+
+    notify("تم تحديث ارتباط المهام.");
+  }
+
+  // Build an order that respects task dependencies
+  function getAdaptiveTaskOrder(tasks) {
+    const remaining = [...tasks];
+    const ordered = [];
+    const completedIds = new Set(
+      state.tasks
+        .filter(t => t.completed)
+        .map(t => t.id)
+    );
+
+    while (remaining.length) {
+      const available = remaining.filter(task => {
+        const dependency =
+          state.adaptive.dependencies[task.id];
+
+        return !dependency ||
+          completedIds.has(dependency) ||
+          !remaining.some(t => t.id === dependency);
+      });
+
+      const candidates = available.length
+        ? available
+        : remaining;
+
+      candidates.sort(
+        (a, b) =>
+          priorityScore(b) - priorityScore(a) ||
+          a.due.localeCompare(b.due)
+      );
+
+      const next = candidates[0];
+
+      ordered.push(next);
+
+      completedIds.add(next.id);
+
+      remaining.splice(
+        remaining.findIndex(t => t.id === next.id),
+        1
+      );
+    }
+
+    return ordered;
+  }
+
+  // Generate the adaptive plan
+  function generateAdaptivePlan() {
+    const pending = state.tasks.filter(t => !t.completed);
+
+    const ordered = getAdaptiveTaskOrder(pending);
+
+    state.adaptive.lastPlan = ordered.map(t => t.id);
+
+    save();
+
+    renderAdaptiveAssistant();
+  }
+
+  // Render the adaptive assistant
+  function renderAdaptiveAssistant() {
+    ensureAdaptiveInterface();
+
+    const container = $("#adaptivePlan");
+    const summary = $("#adaptiveSummary");
+
+    if (!container || !summary) return;
+
+    const pending = state.tasks.filter(t => !t.completed);
+
+    const totalRecords = Object.values(
+      state.adaptive.actualDurations
+    ).reduce(
+      (sum, records) =>
+        sum + (Array.isArray(records) ? records.length : 0),
+      0
+    );
+
+    summary.innerHTML = `
+      <article class="planning-metric">
+        <span>المهام غير المكتملة</span>
+        <strong>${pending.length}</strong>
+        <small>المهام التي تحتاج إلى تنظيم</small>
+      </article>
+
+      <article class="planning-metric">
+        <span>سجلات التعلّم</span>
+        <strong>${totalRecords}</strong>
+        <small>أوقات فعلية تم تسجيلها</small>
+      </article>
+
+      <article class="planning-metric">
+        <span>ارتباطات المهام</span>
+        <strong>${Object.keys(state.adaptive.dependencies).length}</strong>
+        <small>مهام مرتبطة بمتطلبات سابقة</small>
+      </article>
+    `;
+
+    if (!pending.length) {
+      container.innerHTML = `
+        <div class="empty-state">
+          ممتاز! أنجزتِ جميع مهامك الحالية.
+          أضيفي مهام جديدة ليقترح المساعد خطة مناسبة.
+        </div>
+      `;
+
+      return;
+    }
+
+    const ordered = getAdaptiveTaskOrder(pending);
+
+    container.innerHTML = ordered.map((task, index) => {
+      const duration = adaptiveDuration(task);
+
+      const original =
+        Number(task.estimatedMinutes) ||
+        defaultDuration(task.type);
+
+      const dependencyId =
+        state.adaptive.dependencies[task.id] || "";
+
+      const dependency = state.tasks.find(
+        t => t.id === dependencyId
+      );
+
+      const dependencyIncomplete =
+        dependency && !dependency.completed;
+
+      let reason;
+
+      if (dependencyIncomplete) {
+        reason = `تعتمد هذه المهمة على إنجاز: ${escapeHTML(dependency.title)}`;
+      } else if (isOverdue(task)) {
+        reason = "مهمة متأخرة وتحتاج إلى اهتمام.";
+      } else if (daysUntil(task.due) <= 1) {
+        reason = "موعد التسليم قريب.";
+      } else if (task.priority === "high") {
+        reason = "أهمية المهمة مرتفعة.";
+      } else {
+        reason = "اقتراح حسب الأولوية وتاريخ التسليم.";
+      }
+
+      const options = state.tasks
+        .filter(t => t.id !== task.id)
+        .map(t => `
+          <option
+            value="${escapeHTML(t.id)}"
+            ${t.id === dependencyId ? "selected" : ""}>
+            ${escapeHTML(t.title)}
+            ${t.completed ? " ✓" : ""}
+          </option>
+        `)
+        .join("");
+
+      return `
+        <article class="adaptive-task-card">
+
+          <div class="adaptive-task-heading">
+            <span class="adaptive-order">${index + 1}</span>
+
+            <div>
+              <strong>${escapeHTML(task.title)}</strong>
+              <small>
+                ${escapeHTML(task.subject)} ·
+                ${escapeHTML(task.type || "أخرى")}
+              </small>
+            </div>
+
+            <span class="priority-pill priority-${escapeHTML(task.priority)}">
+              ${priorityLabel(task.priority)}
+            </span>
+          </div>
+
+          <p class="adaptive-reason">
+            ✦ ${reason}
+          </p>
+
+          <div class="adaptive-duration">
+            <span>
+              الوقت الأصلي:
+              <strong>${original} دقيقة</strong>
+            </span>
+
+            <span>
+              تقدير المساعد:
+              <strong>${duration} دقيقة</strong>
+            </span>
+          </div>
+
+          <div class="adaptive-dependency">
+            <label for="dependency-${escapeHTML(task.id)}">
+              تعتمد على مهمة سابقة؟
+            </label>
+
+            <select
+              id="dependency-${escapeHTML(task.id)}"
+              data-adaptive-dependency="${escapeHTML(task.id)}">
+
+              <option value="">لا توجد متطلبات سابقة</option>
+
+              ${options}
+
+            </select>
+          </div>
+
+          <button
+            type="button"
+            class="secondary-btn"
+            data-record-duration="${escapeHTML(task.id)}">
+            تسجيل الوقت الفعلي
+          </button>
+
+        </article>
+      `;
+    }).join("");
+  }
+
+  // =====================================
   // GENERAL RENDERING
   // =====================================
 
@@ -1215,6 +1633,7 @@
     renderTasks();
     renderSessions();
     renderDeadlines();
+    renderAdaptiveAssistant();
   }
 
   function refreshSubjectControls() {
@@ -1423,6 +1842,18 @@
   // =====================================
 
   document.addEventListener("click", e => {
+    const recordButton = e.target.closest(
+      "[data-record-duration]"
+    );
+
+    if (recordButton) {
+      recordActualDuration(
+        recordButton.dataset.recordDuration
+      );
+
+      return;
+    }
+
     const toggle = e.target.closest("[data-toggle-task]");
 
     if (toggle) {
@@ -1519,6 +1950,20 @@
     if (close) {
       closeModal(close.dataset.close);
     }
+  });
+
+  // Adaptive dependency changes
+  document.addEventListener("change", e => {
+    const select = e.target.closest(
+      "[data-adaptive-dependency]"
+    );
+
+    if (!select) return;
+
+    updateTaskDependency(
+      select.dataset.adaptiveDependency,
+      select.value
+    );
   });
 
   // =====================================

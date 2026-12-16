@@ -406,3 +406,148 @@ body[dir="ltr"]{font-family:"Poppins","Tajawal",sans-serif}body[dir="ltr"] .side
     display: none;
   }
 }
+
+/* =========================================
+   ADAPTIVE ACADEMIC ASSISTANT
+   ========================================= */
+
+.adaptive-assistant {
+  margin-top: 18px;
+  padding: 20px;
+  background: linear-gradient(135deg, #f8f6fd, #f4faf7);
+  border: 1px solid #ebe7f4;
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+}
+
+.adaptive-assistant h2,
+.adaptive-assistant h3 {
+  color: var(--ink);
+}
+
+.adaptive-assistant p {
+  color: #89869a;
+  line-height: 1.8;
+}
+
+.adaptive-plan {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.adaptive-task-card {
+  background: #fff;
+  border: 1px solid #eeeaf3;
+  border-radius: 14px;
+  padding: 16px;
+  transition: .2s ease;
+}
+
+.adaptive-task-card:hover {
+  border-color: #d8d0ee;
+  transform: translateY(-2px);
+}
+
+.adaptive-task-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.adaptive-order {
+  width: 29px;
+  height: 29px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: #eeeafb;
+  color: #7468a8;
+  font: 700 12px Poppins, sans-serif;
+  flex-shrink: 0;
+}
+
+.adaptive-reason {
+  display: block;
+  color: #858196;
+  font-size: 11px;
+  line-height: 1.8;
+  margin: 8px 0;
+}
+
+.adaptive-duration {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #eaf5ef;
+  color: #6c9f82;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+}
+
+.adaptive-dependency {
+  margin-top: 10px;
+  padding: 10px;
+  background: #faf9fc;
+  border-radius: 10px;
+  color: #817b91;
+  font-size: 11px;
+}
+
+.adaptive-assistant button {
+  cursor: pointer;
+}
+
+.adaptive-assistant .secondary-btn {
+  margin-top: 10px;
+}
+
+.adaptive-assistant select,
+.adaptive-assistant input {
+  max-width: 100%;
+}
+
+.adaptive-assistant select:focus,
+.adaptive-assistant input:focus {
+  border-color: var(--purple);
+  outline: none;
+}
+
+/* Adaptive assistant empty state */
+
+.adaptive-empty {
+  padding: 22px 14px;
+  text-align: center;
+  background: #fbfafc;
+  border: 1px dashed #e5e0ed;
+  border-radius: 13px;
+  color: #9995a4;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+/* Adaptive assistant responsive layout */
+
+@media(max-width:760px) {
+  .adaptive-assistant {
+    padding: 15px;
+  }
+
+  .adaptive-task-card {
+    padding: 13px;
+  }
+}
+
+@media(max-width:420px) {
+  .adaptive-task-heading {
+    gap: 7px;
+  }
+
+  .adaptive-order {
+    width: 26px;
+    height: 26px;
+  }
+}

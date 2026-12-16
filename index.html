@@ -1,6 +1,7 @@
 
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -20,660 +21,920 @@
 </head>
 
 <body>
-  <div class="app-shell">
 
-    <!-- Sidebar -->
-    <aside class="sidebar" id="sidebar">
+<div class="app-shell">
 
-      <a class="brand" href="#" aria-label="SchoolFlow home">
-        <span class="brand-mark">S</span>
-        <span>
-          <strong>SchoolFlow</strong>
-          <small>SMART SCHOOL ORGANIZER</small>
-        </span>
-      </a>
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
 
-      <div class="profile-card">
-        <div class="avatar" id="avatar">M</div>
+    <a class="brand" href="#" aria-label="SchoolFlow home">
+      <span class="brand-mark">S</span>
+      <span>
+        <strong>SchoolFlow</strong>
+        <small>SMART SCHOOL ORGANIZER</small>
+      </span>
+    </a>
+
+    <div class="profile-card">
+      <div class="avatar" id="avatar">M</div>
+
+      <div>
+        <strong id="profileName">طالبة</strong>
+        <small id="profileSubtitle">مساحة إنجازك اليومية</small>
+      </div>
+
+      <button class="icon-btn profile-edit"
+        id="editProfileBtn"
+        title="تعديل الاسم"
+        aria-label="تعديل الاسم">✎</button>
+    </div>
+
+    <nav class="main-nav" aria-label="Main navigation">
+
+      <p class="nav-caption">القائمة الرئيسية</p>
+
+      <button class="nav-link active" data-view="dashboard">
+        <span>⌂</span> لوحة التحكم
+      </button>
+
+      <button class="nav-link" data-view="tasks">
+        <span>☷</span> مهامي
+        <b class="nav-count" id="navTaskCount">0</b>
+      </button>
+
+      <button class="nav-link" data-view="schedule">
+        <span>▦</span> جدول المذاكرة
+      </button>
+
+      <button class="nav-link" data-view="deadlines">
+        <span>◷</span> المواعيد النهائية
+      </button>
+
+      <button class="nav-link" data-view="resources">
+        <span>✧</span> مصادر التعلّم الذكية
+      </button>
+
+    </nav>
+
+    <div class="sidebar-bottom">
+
+      <div class="tip-card">
+        <span>✦</span>
+        <strong>خطوة صغيرة كل يوم</strong>
+        <p>الإنجاز الكبير يبدأ بمهمة واحدة.</p>
+      </div>
+
+      <button class="nav-link" id="languageBtn">
+        <span>文</span> English / العربية
+      </button>
+
+    </div>
+
+  </aside>
+
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <header class="topbar">
+
+      <button class="icon-btn menu-toggle"
+        id="menuToggle"
+        aria-label="فتح القائمة">☰</button>
+
+      <div class="breadcrumb">
+        <span>مساحة الطالب</span>
+        <i>/</i>
+        <strong id="currentSection">لوحة التحكم</strong>
+      </div>
+
+      <div class="top-actions">
+
+        <span class="today-label" id="todayLabel"></span>
+
+        <button class="primary-btn compact" id="quickAddBtn">
+          ＋ <span>مهمة جديدة</span>
+        </button>
+
+      </div>
+
+    </header>
+
+
+    <!-- ================================= -->
+    <!-- DASHBOARD -->
+    <!-- ================================= -->
+
+    <section class="view active" id="dashboardView">
+
+      <div class="welcome-banner">
 
         <div>
-          <strong id="profileName">طالبة</strong>
-          <small id="profileSubtitle">مساحة إنجازك اليومية</small>
+          <span class="eyebrow">مساحة هادئة لإنجاز أكبر</span>
+
+          <h1 id="welcomeTitle">صباح الإنجاز! ✨</h1>
+
+          <p>
+            رتّبي أولوياتك، تابعي تقدمك، وخلي يومك الدراسي أوضح.
+          </p>
         </div>
 
-        <button
-          class="icon-btn profile-edit"
-          id="editProfileBtn"
-          title="تعديل الاسم"
-          aria-label="تعديل الاسم"
-        >✎</button>
+        <div class="welcome-art" aria-hidden="true">
+          <span class="art-sun">✦</span>
+          <span class="art-book">▤</span>
+          <span class="art-star">✧</span>
+        </div>
+
       </div>
 
-      <nav class="main-nav" aria-label="Main navigation">
-        <p class="nav-caption">القائمة الرئيسية</p>
 
-        <button class="nav-link active" data-view="dashboard">
-          <span>⌂</span> لوحة التحكم
-        </button>
+      <!-- BASIC STATISTICS -->
 
-        <button class="nav-link" data-view="tasks">
-          <span>☷</span> مهامي
-          <b class="nav-count" id="navTaskCount">0</b>
-        </button>
+      <div class="stats-grid">
 
-        <button class="nav-link" data-view="schedule">
-          <span>▦</span> جدول المذاكرة
-        </button>
+        <article class="stat-card lavender">
+          <div class="stat-icon">☷</div>
+          <span>إجمالي المهام</span>
+          <strong id="totalTasks">0</strong>
+          <small>كل ما يحتاج إنجاز</small>
+        </article>
 
-        <button class="nav-link" data-view="deadlines">
-          <span>◷</span> المواعيد النهائية
-        </button>
+        <article class="stat-card mint">
+          <div class="stat-icon">✓</div>
+          <span>مهام مكتملة</span>
+          <strong id="completedTasks">0</strong>
+          <small>خطوات أنجزتيها</small>
+        </article>
 
-        <button class="nav-link" data-view="resources">
-          <span>✦</span> مصادر التعلّم الذكية
-        </button>
-      </nav>
+        <article class="stat-card peach">
+          <div class="stat-icon">◷</div>
+          <span>قريبة الاستحقاق</span>
+          <strong id="upcomingTasks">0</strong>
+          <small>خلال الأيام القادمة</small>
+        </article>
 
-      <div class="sidebar-bottom">
-        <div class="tip-card">
-          <span>✦</span>
-          <strong>خطوة صغيرة كل يوم</strong>
-          <p>الإنجاز الكبير يبدأ بمهمة واحدة.</p>
-        </div>
+        <article class="stat-card blue">
+          <div class="stat-icon">◎</div>
+          <span>نسبة الإنجاز</span>
+          <strong id="completionRate">0%</strong>
+          <small>تقدمك الحالي</small>
+        </article>
 
-        <button class="nav-link" id="languageBtn">
-          <span>文</span> English / العربية
-        </button>
       </div>
 
-    </aside>
 
-    <!-- Main Content -->
-    <main class="main-content">
+      <!-- ================================= -->
+      <!-- SMART ACADEMIC PLANNING -->
+      <!-- ================================= -->
 
-      <header class="topbar">
-        <button
-          class="icon-btn menu-toggle"
-          id="menuToggle"
-          aria-label="فتح القائمة"
-        >☰</button>
+      <section class="planning-overview">
 
-        <div class="breadcrumb">
-          <span>مساحة الطالب</span>
-          <i>/</i>
-          <strong id="currentSection">لوحة التحكم</strong>
-        </div>
+        <div class="planning-title">
 
-        <div class="top-actions">
-          <span class="today-label" id="todayLabel"></span>
-
-          <button class="primary-btn compact" id="quickAddBtn">
-            ＋ <span>مهمة جديدة</span>
-          </button>
-        </div>
-      </header>
-
-      <!-- Dashboard -->
-      <section class="view active" id="dashboardView">
-
-        <div class="welcome-banner">
           <div>
-            <span class="eyebrow">مساحة هادئة لإنجاز أكبر</span>
-            <h1 id="welcomeTitle">صباح الإنجاز! ✨</h1>
-            <p>رتّبي أولوياتك، تابعي تقدمك، وخلي يومك الدراسي أوضح.</p>
+            <span class="eyebrow">SMART ACADEMIC INTELLIGENCE</span>
+
+            <h2>التخطيط الأكاديمي الذكي</h2>
+
+            <p>
+              تحليل عبء المهام ومساعدتك على تنظيم وقتك الدراسي.
+            </p>
           </div>
 
-          <div class="welcome-art" aria-hidden="true">
-            <span class="art-sun">✦</span>
-            <span class="art-book">▤</span>
-            <span class="art-star">✧</span>
-          </div>
+          <span class="planning-badge">✦ تحليل ذكي</span>
+
         </div>
 
-        <div class="stats-grid">
-          <article class="stat-card lavender">
-            <div class="stat-icon">☷</div>
-            <span>إجمالي المهام</span>
-            <strong id="totalTasks">0</strong>
-            <small>كل ما يحتاج إنجاز</small>
+
+        <!-- PLANNING METRICS -->
+
+        <div class="planning-metrics">
+
+          <article class="planning-metric">
+
+            <span>العبء الدراسي الأسبوعي</span>
+
+            <strong id="weeklyWorkload">0</strong>
+
+            <small id="weeklyTaskCount">
+              المهام غير المكتملة هذا الأسبوع
+            </small>
+
           </article>
 
-          <article class="stat-card mint">
-            <div class="stat-icon">✓</div>
-            <span>مهام مكتملة</span>
-            <strong id="completedTasks">0</strong>
-            <small>خطوات أنجزتيها</small>
+
+          <article class="planning-metric">
+
+            <span>أكثر الأيام ازدحامًا</span>
+
+            <strong id="busiestDay">—</strong>
+
+            <small id="busiestDayLoad">
+              لا توجد مهام هذا الأسبوع
+            </small>
+
           </article>
 
-          <article class="stat-card peach">
-            <div class="stat-icon">◷</div>
-            <span>قريبة الاستحقاق</span>
-            <strong id="upcomingTasks">0</strong>
-            <small>خلال الأيام القادمة</small>
+
+          <article class="planning-metric">
+
+            <span>تعارض المواعيد</span>
+
+            <strong id="deadlineConflicts">0</strong>
+
+            <small>أيام فيها مهمتان أو أكثر</small>
+
           </article>
 
-          <article class="stat-card blue">
-            <div class="stat-icon">◎</div>
-            <span>نسبة الإنجاز</span>
-            <strong id="completionRate">0%</strong>
-            <small>تقدمك الحالي</small>
-          </article>
-        </div>
 
-        <!-- NEW: Smart Academic Planning Engine -->
-        <section class="planning-overview" id="planningOverview">
+          <article class="planning-metric">
 
-          <div class="planning-title">
-            <div>
-              <span class="eyebrow">SMART ACADEMIC PLANNING</span>
-              <h2>تحليل عبء الدراسة</h2>
-              <p>افهمي حجم مهامك القادمة قبل توزيع وقتك.</p>
+            <span>مؤشر الضغط الدراسي</span>
+
+            <strong id="academicPressure">0%</strong>
+
+            <div class="pressure-track">
+              <span id="pressureBar"></span>
             </div>
 
-            <span class="planning-badge">تحليل تلقائي</span>
-          </div>
+            <small id="pressureDescription">
+              لا توجد مهام معلّقة حاليًا.
+            </small>
 
-          <div class="planning-metrics">
+          </article>
 
-            <article class="planning-metric">
-              <span>الوقت المتوقع هذا الأسبوع</span>
-              <strong id="weeklyWorkload">0 س</strong>
-              <small id="weeklyTaskCount">0 مهام غير مكتملة</small>
-            </article>
+        </div>
 
-            <article class="planning-metric">
-              <span>أكثر يوم ازدحامًا</span>
-              <strong id="busiestDay">—</strong>
-              <small id="busiestDayLoad">لا توجد بيانات كافية</small>
-            </article>
 
-            <article class="planning-metric">
-              <span>المواعيد المتقاربة</span>
-              <strong id="deadlineConflicts">0</strong>
-              <small>أيام لديها مهمتان أو أكثر</small>
-            </article>
+        <!-- PLANNING CHARTS -->
 
-            <article class="planning-metric pressure-metric">
-              <span>مؤشر عبء الدراسة</span>
-              <strong id="academicPressure">0%</strong>
+        <div class="planning-charts">
 
-              <div class="pressure-track">
-                <span id="pressureBar"></span>
+          <article class="planning-chart-card">
+
+            <div class="chart-heading">
+
+              <div>
+                <h3>توزيع عبء العمل الأسبوعي</h3>
+                <p>الوقت التقديري للمهام حسب يوم الاستحقاق</p>
               </div>
 
-              <small id="pressureDescription">بانتظار بيانات المهام</small>
-            </article>
+              <span class="chart-unit">دقيقة</span>
+
+            </div>
+
+            <div
+              class="workload-chart"
+              id="weeklyWorkloadChart">
+            </div>
+
+          </article>
+
+
+          <article class="planning-chart-card">
+
+            <div class="chart-heading">
+
+              <div>
+                <h3>توزيع المهام حسب المادة</h3>
+                <p>المهام غير المكتملة لكل مادة</p>
+              </div>
+
+            </div>
+
+            <div
+              class="subject-chart"
+              id="subjectWorkloadChart">
+            </div>
+
+          </article>
+
+        </div>
+
+
+        <!-- SMART INSIGHT -->
+
+        <div class="planning-insight" id="planningInsight">
+
+          <span>✦</span>
+
+          <p>
+            ستظهر هنا ملاحظات تساعدك على تنظيم عبء المهام.
+          </p>
+
+        </div>
+
+      </section>
+
+
+      <!-- DASHBOARD PANELS -->
+
+      <div class="dashboard-grid">
+
+        <section class="panel priority-panel">
+
+          <div class="panel-heading">
+
+            <div>
+              <span class="eyebrow">ابدئي بالأهم</span>
+              <h2>تحتاج انتباهك</h2>
+            </div>
+
+            <button class="text-btn" data-go="tasks">
+              عرض كل المهام ←
+            </button>
 
           </div>
 
-          <div class="planning-charts">
+          <div id="priorityList" class="task-list compact-list"></div>
 
-            <article class="planning-chart-card">
-              <div class="chart-heading">
-                <div>
-                  <h3>عبء المهام خلال الأيام السبعة القادمة</h3>
-                  <p>الوقت المتوقع لإنجاز المهام حسب موعد التسليم</p>
-                </div>
+        </section>
 
-                <span class="chart-unit">بالدقائق</span>
-              </div>
 
-              <div
-                id="weeklyWorkloadChart"
-                class="workload-chart"
-                aria-label="مخطط عبء المهام الأسبوعي"
-              ></div>
-            </article>
+        <section class="panel progress-panel">
 
-            <article class="planning-chart-card">
-              <div class="chart-heading">
-                <div>
-                  <h3>توزيع المهام حسب المادة</h3>
-                  <p>عدد المهام غير المكتملة في كل مادة</p>
-                </div>
-              </div>
+          <div class="panel-heading">
 
-              <div
-                id="subjectWorkloadChart"
-                class="subject-chart"
-                aria-label="مخطط توزيع المهام حسب المادة"
-              ></div>
-            </article>
+            <div>
+              <span class="eyebrow">تقدمك الدراسي</span>
+              <h2>إنجاز المهام</h2>
+            </div>
+
+            <span class="soft-tag">هذا الإجمالي</span>
 
           </div>
 
-          <div class="planning-insight" id="planningInsight">
-            <span>✦</span>
-            <p>ستظهر هنا ملاحظات ذكية عن توزيع مهامك بعد إضافة البيانات.</p>
+          <div class="progress-ring-wrap">
+
+            <div class="progress-ring" id="progressRing">
+
+              <div>
+                <strong id="ringPercent">0%</strong>
+                <small>مكتمل</small>
+              </div>
+
+            </div>
+
+          </div>
+
+          <div class="progress-legend">
+
+            <span>
+              <i class="dot mint-dot"></i>
+              مكتملة
+              <b id="legendDone">0</b>
+            </span>
+
+            <span>
+              <i class="dot gray-dot"></i>
+              متبقية
+              <b id="legendPending">0</b>
+            </span>
+
           </div>
 
         </section>
-        <!-- END: Smart Academic Planning Engine -->
 
-        <div class="dashboard-grid">
 
-          <section class="panel priority-panel">
-            <div class="panel-heading">
-              <div>
-                <span class="eyebrow">ابدئي بالأهم</span>
-                <h2>تحتاج انتباهك</h2>
-              </div>
-
-              <button class="text-btn" data-go="tasks">عرض كل المهام ←</button>
-            </div>
-
-            <div id="priorityList" class="task-list compact-list"></div>
-          </section>
-
-          <section class="panel progress-panel">
-            <div class="panel-heading">
-              <div>
-                <span class="eyebrow">تقدمك الدراسي</span>
-                <h2>إنجاز المهام</h2>
-              </div>
-
-              <span class="soft-tag">هذا الإجمالي</span>
-            </div>
-
-            <div class="progress-ring-wrap">
-              <div class="progress-ring" id="progressRing">
-                <div>
-                  <strong id="ringPercent">0%</strong>
-                  <small>مكتمل</small>
-                </div>
-              </div>
-            </div>
-
-            <div class="progress-legend">
-              <span>
-                <i class="dot mint-dot"></i>
-                مكتملة <b id="legendDone">0</b>
-              </span>
-
-              <span>
-                <i class="dot gray-dot"></i>
-                متبقية <b id="legendPending">0</b>
-              </span>
-            </div>
-          </section>
-
-          <section class="panel schedule-preview">
-            <div class="panel-heading">
-              <div>
-                <span class="eyebrow">نظّمي وقتك</span>
-                <h2>جلسات المذاكرة القادمة</h2>
-              </div>
-
-              <button class="text-btn" data-go="schedule">الجدول ←</button>
-            </div>
-
-            <div id="todaySchedule" class="schedule-list"></div>
-          </section>
-
-          <section class="panel deadline-preview">
-            <div class="panel-heading">
-              <div>
-                <span class="eyebrow">لا يفوتك موعد</span>
-                <h2>أقرب المواعيد</h2>
-              </div>
-
-              <button class="text-btn" data-go="deadlines">التفاصيل ←</button>
-            </div>
-
-            <div id="deadlinePreview" class="deadline-list"></div>
-          </section>
-
-        </div>
-      </section>
-
-      <!-- Tasks -->
-      <section class="view" id="tasksView">
-
-        <div class="page-heading">
-          <div>
-            <span class="eyebrow">خططي وأنجزي</span>
-            <h1>إدارة المهام</h1>
-            <p>كل واجباتك ومشاريعك في مكان واحد.</p>
-          </div>
-
-          <button class="primary-btn" id="addTaskBtn">
-            ＋ إضافة مهمة
-          </button>
-        </div>
-
-        <div class="toolbar">
-          <div class="search-wrap">
-            <span>⌕</span>
-
-            <input
-              id="taskSearch"
-              type="search"
-              placeholder="ابحثي عن مهمة أو مادة..."
-              aria-label="بحث عن مهمة"
-            >
-          </div>
-
-          <select id="taskFilter" aria-label="تصفية المهام">
-            <option value="all">كل المهام</option>
-            <option value="pending">غير مكتملة</option>
-            <option value="completed">مكتملة</option>
-            <option value="overdue">متأخرة</option>
-          </select>
-
-          <select id="subjectFilter" aria-label="تصفية حسب المادة">
-            <option value="all">كل المواد</option>
-          </select>
-        </div>
-
-        <div id="allTasksList" class="task-list full-task-list"></div>
-
-      </section>
-
-      <!-- Study Schedule -->
-      <section class="view" id="scheduleView">
-
-        <div class="page-heading">
-          <div>
-            <span class="eyebrow">وقتك يستحق التنظيم</span>
-            <h1>جدول المذاكرة</h1>
-            <p>أضيفي جلساتك الدراسية وحددي وقت كل مادة.</p>
-          </div>
-
-          <button class="primary-btn" id="addSessionBtn">
-            ＋ جلسة جديدة
-          </button>
-        </div>
-
-        <div class="panel schedule-panel">
-          <div class="panel-heading">
-            <div>
-              <h2>خطة المذاكرة</h2>
-              <p class="muted">مرتبة حسب اليوم والوقت</p>
-            </div>
-
-            <span class="soft-tag" id="sessionCount">0 جلسات</span>
-          </div>
-
-          <div id="allSessionsList" class="session-grid"></div>
-        </div>
-
-      </section>
-
-      <!-- Deadlines -->
-      <section class="view" id="deadlinesView">
-
-        <div class="page-heading">
-          <div>
-            <span class="eyebrow">تابعي الوقت بذكاء</span>
-            <h1>المواعيد النهائية</h1>
-            <p>نظرة واضحة على ما اقترب موعده وما تم إنجازه.</p>
-          </div>
-        </div>
-
-        <div class="deadline-summary" id="deadlineSummary"></div>
-
-        <div class="panel">
-          <div class="panel-heading">
-            <div>
-              <h2>الجدول الزمني للمهام</h2>
-              <p class="muted">مرتبة من أقرب موعد إلى أبعد موعد</p>
-            </div>
-          </div>
-
-          <div id="allDeadlinesList" class="deadline-timeline"></div>
-        </div>
-
-      </section>
-
-      <!-- Smart Learning Resources -->
-      <section class="view" id="resourcesView">
-
-        <div class="page-heading">
-          <div>
-            <span class="eyebrow">تعلّمي بذكاء</span>
-            <h1>مصادر التعلّم الذكية</h1>
-            <p>اكتشفي مصادر تساعدك على فهم واجباتك وإنجازها.</p>
-          </div>
-        </div>
-
-        <div class="panel resources-panel">
+        <section class="panel schedule-preview">
 
           <div class="panel-heading">
+
             <div>
-              <span class="eyebrow">اقتراحات تناسب واجبك</span>
-              <h2>اختاري المهمة</h2>
-              <p class="muted">
-                سنستخدم عنوان المهمة والمادة لتحديد المصادر المناسبة.
-              </p>
+              <span class="eyebrow">نظّمي وقتك</span>
+              <h2>جلسات المذاكرة القادمة</h2>
             </div>
 
-            <span class="soft-tag">SMART FEATURE ✦</span>
+            <button class="text-btn" data-go="schedule">
+              الجدول ←
+            </button>
+
           </div>
 
-          <label class="resource-label" for="resourcesTaskSelect">
-            المهمة الدراسية
-          </label>
+          <div id="todaySchedule" class="schedule-list"></div>
 
-          <select id="resourcesTaskSelect" class="resource-select">
-            <option value="">اختاري مهمة من قائمتك</option>
-          </select>
+        </section>
 
-          <button class="primary-btn resource-generate" id="generateResourcesBtn">
-            ✦ اقتراح مصادر التعلّم
-          </button>
 
-          <div id="resourceResult" class="resource-result">
-            <div class="empty-state">
-              اختاري إحدى مهامك لعرض المصادر التعليمية المقترحة.
+        <section class="panel deadline-preview">
+
+          <div class="panel-heading">
+
+            <div>
+              <span class="eyebrow">لا يفوتك موعد</span>
+              <h2>أقرب المواعيد</h2>
             </div>
+
+            <button class="text-btn" data-go="deadlines">
+              التفاصيل ←
+            </button>
+
           </div>
 
-        </div>
-      </section>
+          <div id="deadlinePreview" class="deadline-list"></div>
 
-      <footer class="footer">
-        صُنع لتنظيم يومك الدراسي <span>✦</span> SchoolFlow
-      </footer>
+        </section>
 
-    </main>
-  </div>
-
-  <!-- Task Modal -->
-  <div class="modal-backdrop" id="taskModal" aria-hidden="true">
-    <section
-      class="modal"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="taskModalTitle"
-    >
-
-      <div class="modal-heading">
-        <div>
-          <span class="eyebrow">خطوة جديدة نحو الإنجاز</span>
-          <h2 id="taskModalTitle">إضافة مهمة</h2>
-        </div>
-
-        <button
-          class="icon-btn close-modal"
-          data-close="taskModal"
-          aria-label="إغلاق"
-        >×</button>
       </div>
 
-      <form id="taskForm">
-
-        <input type="hidden" id="taskId">
-
-        <label>
-          اسم المهمة
-          <input
-            id="taskTitle"
-            required
-            maxlength="90"
-            placeholder="مثال: حل واجب الرياضيات"
-          >
-        </label>
-
-        <div class="form-row">
-          <label>
-            المادة
-            <select id="taskSubject" required></select>
-          </label>
-
-          <label>
-            تاريخ التسليم
-            <input id="taskDue" type="date" required>
-          </label>
-        </div>
-
-        <div class="form-row">
-          <label>
-            الأهمية
-            <select id="taskPriority">
-              <option value="high">عالية</option>
-              <option value="medium" selected>متوسطة</option>
-              <option value="low">منخفضة</option>
-            </select>
-          </label>
-
-          <label>
-            نوع المهمة
-            <select id="taskType">
-              <option>واجب</option>
-              <option>اختبار</option>
-              <option>مشروع</option>
-              <option>مراجعة</option>
-              <option>أخرى</option>
-            </select>
-          </label>
-        </div>
-
-        <!-- NEW: Estimated Task Duration -->
-        <label>
-          الوقت المتوقع لإنجاز المهمة
-
-          <div class="duration-input">
-            <input
-              id="taskDuration"
-              type="number"
-              min="5"
-              max="1440"
-              step="5"
-              value="45"
-              required
-            >
-            <span>دقيقة</span>
-          </div>
-
-          <small class="field-hint">
-            قدّري الوقت الذي تتوقعين أن تحتاجيه لإنجاز المهمة.
-          </small>
-        </label>
-        <!-- END: Estimated Task Duration -->
-
-        <label>
-          ملاحظات <span class="optional">(اختياري)</span>
-          <textarea
-            id="taskNotes"
-            rows="3"
-            maxlength="300"
-            placeholder="تفاصيل تساعدك تتذكرين..."
-          ></textarea>
-        </label>
-
-        <p class="form-error" id="taskError" role="alert"></p>
-
-        <div class="modal-actions">
-          <button type="button" class="secondary-btn" data-close="taskModal">
-            إلغاء
-          </button>
-
-          <button type="submit" class="primary-btn">
-            حفظ المهمة
-          </button>
-        </div>
-
-      </form>
     </section>
-  </div>
 
-  <!-- Study Session Modal -->
-  <div class="modal-backdrop" id="sessionModal" aria-hidden="true">
-    <section
-      class="modal"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="sessionModalTitle"
-    >
 
-      <div class="modal-heading">
+    <!-- ================================= -->
+    <!-- TASKS -->
+    <!-- ================================= -->
+
+    <section class="view" id="tasksView">
+
+      <div class="page-heading">
+
         <div>
-          <span class="eyebrow">خصصي وقتًا لنفسك</span>
-          <h2 id="sessionModalTitle">إضافة جلسة مذاكرة</h2>
+          <span class="eyebrow">خططي وأنجزي</span>
+          <h1>إدارة المهام</h1>
+          <p>كل واجباتك ومشاريعك في مكان واحد.</p>
         </div>
 
-        <button
-          class="icon-btn close-modal"
-          data-close="sessionModal"
-          aria-label="إغلاق"
-        >×</button>
+        <button class="primary-btn" id="addTaskBtn">
+          ＋ إضافة مهمة
+        </button>
+
       </div>
 
-      <form id="sessionForm">
 
-        <input type="hidden" id="sessionId">
+      <div class="toolbar">
 
-        <label>
-          اسم الجلسة
+        <div class="search-wrap">
+          <span>⌕</span>
+
           <input
-            id="sessionTitle"
-            required
-            maxlength="80"
-            placeholder="مثال: مراجعة قوانين الفيزياء"
-          >
+            id="taskSearch"
+            type="search"
+            placeholder="ابحثي عن مهمة أو مادة..."
+            aria-label="بحث عن مهمة">
+        </div>
+
+
+        <select id="taskFilter" aria-label="تصفية المهام">
+
+          <option value="all">كل المهام</option>
+          <option value="pending">غير مكتملة</option>
+          <option value="completed">مكتملة</option>
+          <option value="overdue">متأخرة</option>
+
+        </select>
+
+
+        <select id="subjectFilter" aria-label="تصفية حسب المادة">
+
+          <option value="all">كل المواد</option>
+
+        </select>
+
+      </div>
+
+
+      <div id="allTasksList" class="task-list full-task-list"></div>
+
+    </section>
+
+
+    <!-- ================================= -->
+    <!-- STUDY SCHEDULE -->
+    <!-- ================================= -->
+
+    <section class="view" id="scheduleView">
+
+      <div class="page-heading">
+
+        <div>
+          <span class="eyebrow">وقتك يستحق التنظيم</span>
+          <h1>جدول المذاكرة</h1>
+          <p>أضيفي جلساتك الدراسية وحددي وقت كل مادة.</p>
+        </div>
+
+        <button class="primary-btn" id="addSessionBtn">
+          ＋ جلسة جديدة
+        </button>
+
+      </div>
+
+
+      <div class="panel schedule-panel">
+
+        <div class="panel-heading">
+
+          <div>
+            <h2>خطة المذاكرة</h2>
+            <p class="muted">مرتبة حسب اليوم والوقت</p>
+          </div>
+
+          <span class="soft-tag" id="sessionCount">0 جلسات</span>
+
+        </div>
+
+        <div id="allSessionsList" class="session-grid"></div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ================================= -->
+    <!-- DEADLINES -->
+    <!-- ================================= -->
+
+    <section class="view" id="deadlinesView">
+
+      <div class="page-heading">
+
+        <div>
+          <span class="eyebrow">تابعي الوقت بذكاء</span>
+          <h1>المواعيد النهائية</h1>
+          <p>
+            نظرة واضحة على ما اقترب موعده وما تم إنجازه.
+          </p>
+        </div>
+
+      </div>
+
+
+      <div class="deadline-summary" id="deadlineSummary"></div>
+
+
+      <div class="panel">
+
+        <div class="panel-heading">
+
+          <div>
+            <h2>الجدول الزمني للمهام</h2>
+            <p class="muted">
+              مرتبة من أقرب موعد إلى أبعد موعد
+            </p>
+          </div>
+
+        </div>
+
+        <div id="allDeadlinesList" class="deadline-timeline"></div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ================================= -->
+    <!-- SMART LEARNING RESOURCES -->
+    <!-- ================================= -->
+
+    <section class="view" id="resourcesView">
+
+      <div class="page-heading">
+
+        <div>
+          <span class="eyebrow">SMART LEARNING ASSISTANT</span>
+
+          <h1>مصادر التعلّم الذكية</h1>
+
+          <p>
+            اقتراح مصادر تعليمية تناسب طبيعة المهمة الدراسية.
+          </p>
+        </div>
+
+      </div>
+
+
+      <div class="panel resources-panel">
+
+        <div class="panel-heading">
+
+          <div>
+            <span class="eyebrow">LEARNING RECOMMENDATIONS</span>
+
+            <h2>اكتشفي طريقة التعلّم المناسبة</h2>
+
+            <p class="muted">
+              اختاري مهمة ليتم تحليل عنوانها واقتراح مصادر مناسبة لها.
+            </p>
+          </div>
+
+          <span class="soft-tag">✦ Smart Learning</span>
+
+        </div>
+
+
+        <label class="resource-label" for="resourcesTaskSelect">
+          اختاري المهمة الدراسية
         </label>
 
-        <div class="form-row">
-          <label>
-            المادة
-            <select id="sessionSubject" required></select>
-          </label>
+        <select
+          id="resourcesTaskSelect"
+          class="resource-select">
 
-          <label>
-            اليوم
-            <input id="sessionDate" type="date" required>
-          </label>
+          <option value="">اختاري مهمة من القائمة</option>
+
+        </select>
+
+
+        <button
+          class="primary-btn resource-generate"
+          id="generateResourcesBtn">
+
+          ✧ اكتشاف مصادر التعلّم
+
+        </button>
+
+
+        <div
+          class="resource-result"
+          id="resourceResult"
+          aria-live="polite">
+
+          <div class="empty-state">
+            اختاري مهمة لعرض اقتراحات التعلّم المناسبة لها.
+          </div>
+
         </div>
 
-        <div class="form-row">
-          <label>
-            وقت البداية
-            <input id="sessionStart" type="time" required>
-          </label>
+      </div>
 
-          <label>
-            وقت النهاية
-            <input id="sessionEnd" type="time" required>
-          </label>
-        </div>
-
-        <p class="form-error" id="sessionError" role="alert"></p>
-
-        <div class="modal-actions">
-          <button type="button" class="secondary-btn" data-close="sessionModal">
-            إلغاء
-          </button>
-
-          <button type="submit" class="primary-btn">
-            حفظ الجلسة
-          </button>
-        </div>
-
-      </form>
     </section>
-  </div>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <footer class="footer">
+      صُنع لتنظيم يومك الدراسي <span>✦</span> SchoolFlow
+    </footer>
+
+  </main>
+
+</div>
+
+
+<!-- ================================= -->
+<!-- TASK MODAL -->
+<!-- ================================= -->
+
+<div class="modal-backdrop" id="taskModal" aria-hidden="true">
+
+  <section
+    class="modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="taskModalTitle">
+
+    <div class="modal-heading">
+
+      <div>
+        <span class="eyebrow">خطوة جديدة نحو الإنجاز</span>
+        <h2 id="taskModalTitle">إضافة مهمة</h2>
+      </div>
+
+      <button
+        class="icon-btn close-modal"
+        data-close="taskModal"
+        aria-label="إغلاق">×</button>
+
+    </div>
+
+
+    <form id="taskForm">
+
+      <input type="hidden" id="taskId">
+
+
+      <label>
+        اسم المهمة
+
+        <input
+          id="taskTitle"
+          required
+          maxlength="90"
+          placeholder="مثال: حل واجب الرياضيات">
+      </label>
+
+
+      <div class="form-row">
+
+        <label>
+          المادة
+          <select id="taskSubject" required></select>
+        </label>
+
+        <label>
+          تاريخ التسليم
+          <input id="taskDue" type="date" required>
+        </label>
+
+      </div>
+
+
+      <div class="form-row">
+
+        <label>
+          الأهمية
+
+          <select id="taskPriority">
+
+            <option value="high">عالية</option>
+            <option value="medium" selected>متوسطة</option>
+            <option value="low">منخفضة</option>
+
+          </select>
+        </label>
+
+
+        <label>
+          نوع المهمة
+
+          <select id="taskType">
+
+            <option>واجب</option>
+            <option>اختبار</option>
+            <option>مشروع</option>
+            <option>مراجعة</option>
+            <option>أخرى</option>
+
+          </select>
+        </label>
+
+      </div>
+
+
+      <!-- ESTIMATED TASK DURATION -->
+
+      <label>
+        الوقت المتوقع لإنجاز المهمة
+
+        <div class="duration-input">
+
+          <input
+            id="taskDuration"
+            type="number"
+            min="5"
+            max="1440"
+            step="5"
+            value="45"
+            required>
+
+          <span>دقيقة</span>
+
+        </div>
+
+        <small class="field-hint">
+          يساعد هذا التقدير النظام على تحليل عبء المهام
+          وتوزيع وقت الدراسة.
+        </small>
+
+      </label>
+
+
+      <label>
+        ملاحظات
+        <span class="optional">(اختياري)</span>
+
+        <textarea
+          id="taskNotes"
+          rows="3"
+          maxlength="300"
+          placeholder="تفاصيل تساعدك تتذكرين..."></textarea>
+
+      </label>
+
+
+      <p class="form-error" id="taskError" role="alert"></p>
+
+
+      <div class="modal-actions">
+
+        <button
+          type="button"
+          class="secondary-btn"
+          data-close="taskModal">
+
+          إلغاء
+
+        </button>
+
+        <button type="submit" class="primary-btn">
+          حفظ المهمة
+        </button>
+
+      </div>
+
+    </form>
+
+  </section>
+
+</div>
+
+
+<!-- ================================= -->
+<!-- STUDY SESSION MODAL -->
+<!-- ================================= -->
+
+<div class="modal-backdrop" id="sessionModal" aria-hidden="true">
+
+  <section
+    class="modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="sessionModalTitle">
+
+    <div class="modal-heading">
+
+      <div>
+        <span class="eyebrow">خصصي وقتًا لنفسك</span>
+        <h2 id="sessionModalTitle">إضافة جلسة مذاكرة</h2>
+      </div>
+
+      <button
+        class="icon-btn close-modal"
+        data-close="sessionModal"
+        aria-label="إغلاق">×</button>
+
+    </div>
+
+
+    <form id="sessionForm">
+
+      <input type="hidden" id="sessionId">
+
+
+      <label>
+        اسم الجلسة
+
+        <input
+          id="sessionTitle"
+          required
+          maxlength="80"
+          placeholder="مثال: مراجعة قوانين الفيزياء">
+      </label>
+
+
+      <div class="form-row">
+
+        <label>
+          المادة
+          <select id="sessionSubject" required></select>
+        </label>
+
+        <label>
+          اليوم
+          <input id="sessionDate" type="date" required>
+        </label>
+
+      </div>
+
+
+      <div class="form-row">
+
+        <label>
+          وقت البداية
+          <input id="sessionStart" type="time" required>
+        </label>
+
+        <label>
+          وقت النهاية
+          <input id="sessionEnd" type="time" required>
+        </label>
+
+      </div>
+
+
+      <p class="form-error" id="sessionError" role="alert"></p>
+
+
+      <div class="modal-actions">
+
+        <button
+          type="button"
+          class="secondary-btn"
+          data-close="sessionModal">
+
+          إلغاء
+
+        </button>
+
+        <button type="submit" class="primary-btn">
+          حفظ الجلسة
+        </button>
+
+      </div>
+
+    </form>
+
+  </section>
+
+</div>
+
+
+<!-- TOAST NOTIFICATIONS -->
+
+<div
+  class="toast"
+  id="toast"
+  role="status"
+  aria-live="polite">
+</div>
+
 
 </body>
 </html>
