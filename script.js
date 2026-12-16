@@ -713,6 +713,239 @@
   }
 
   // =====================================
+  // ACADEMIC INSIGHTS DASHBOARD
+  // =====================================
+
+  function renderAcademicInsights() {
+    const recommendations = $("#smartRecommendations");
+    const nextAction = $("#nextBestAction");
+    const encouragement = $("#academicEncouragement");
+
+    if (!recommendations || !nextAction || !encouragement) return;
+
+    const pending = state.tasks.filter(t => !t.completed);
+    const completed = state.tasks.filter(t => t.completed);
+
+    const overdueTasks = pending.filter(isOverdue);
+
+    const dueSoonTasks = pending.filter(t => {
+      const remaining = daysUntil(t.due);
+      return remaining >= 0 && remaining <= 2;
+    });
+
+    const highPriorityTasks = pending.filter(
+      t => t.priority === "high"
+    );
+
+    const { days } = getWorkloadData();
+
+    const busiestDay = [...days].sort(
+      (a, b) => b.minutes - a.minutes
+    )[0];
+
+    const recommendationItems = [];
+
+    if (overdueTasks.length) {
+      recommendationItems.push({
+        icon: "◷",
+        title: language === "ar"
+          ? "راجعي المهام المتأخرة"
+          : "Review overdue tasks",
+        description: language === "ar"
+          ? `لديك ${overdueTasks.length} ${overdueTasks.length === 1 ? "مهمة متأخرة" : "مهام متأخرة"}. ابدئي بمراجعة مواعيدها وتحديد الخطوة التالية.`
+          : `You have ${overdueTasks.length} overdue task(s). Review their deadlines and decide on your next step.`
+      });
+    }
+
+    if (dueSoonTasks.length) {
+      recommendationItems.push({
+        icon: "✦",
+        title: language === "ar"
+          ? "استعدّي للاستحقاقات القريبة"
+          : "Prepare for upcoming deadlines",
+        description: language === "ar"
+          ? `هناك ${dueSoonTasks.length} مهام تستحق خلال اليومين القادمين. خصصي لها وقتًا مناسبًا.`
+          : `${dueSoonTasks.length} task(s) are due within the next two days. Plan time for them.`
+      });
+    }
+
+    if (highPriorityTasks.length) {
+      recommendationItems.push({
+        icon: "◎",
+        title: language === "ar"
+          ? "اهتمي بالمهام عالية الأولوية"
+          : "Focus on high-priority tasks",
+        description: language === "ar"
+          ? `لديك ${highPriorityTasks.length} مهام بأهمية عالية. راجعيها ضمن خطتك القادمة.`
+          : `You have ${highPriorityTasks.length} high-priority task(s). Include them in your upcoming plan.`
+      });
+    }
+
+    if (busiestDay && busiestDay.minutes > 180) {
+      recommendationItems.push({
+        icon: "▦",
+        title: language === "ar"
+          ? "وزّعي عبء اليوم المزدحم"
+          : "Balance your busiest day",
+        description: language === "ar"
+          ? `يوم ${new Intl.DateTimeFormat("ar-SA", {
+              weekday: "long"
+            }).format(new Date(`${busiestDay.date}T12:00:00`))} يحتوي على ${busiestDay.minutes} دقيقة تقديرية من المهام. ابدئي ببعضها مبكرًا.`
+          : `Your busiest day has an estimated ${busiestDay.minutes} minutes of tasks. Consider starting some earlier.`
+      });
+    }
+
+    if (!recommendationItems.length && pending.length) {
+      recommendationItems.push({
+        icon: "✓",
+        title: language === "ar"
+          ? "استمري على تنظيمك الحالي"
+          : "Keep your current plan",
+        description: language === "ar"
+          ? "لا توجد مؤشرات عاجلة حاليًا. تابعي تحديث مهامك ومواعيد التسليم."
+          : "There are no urgent indicators right now. Keep your tasks and deadlines updated."
+      });
+    }
+
+    if (!pending.length) {
+      recommendations.innerHTML = `
+        <div class="empty-state">
+          ${language === "ar"
+            ? "لا توجد توصيات عاجلة؛ جميع مهامك الحالية مكتملة. ✨"
+            : "No urgent recommendations. All your current tasks are complete. ✨"}
+        </div>
+      `;
+    } else {
+      recommendations.innerHTML = recommendationItems.map(item => `
+        <article class="academic-recommendation-item">
+          <span class="recommendation-icon">${item.icon}</span>
+          <div>
+            <strong>${item.title}</strong>
+            <p>${item.description}</p>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    // Next best action
+    const nextTask = sortedTasks(pending)[0];
+
+    if (!nextTask) {
+      nextAction.innerHTML = `
+        <div class="empty-state">
+          ${language === "ar"
+            ? "ما عندك مهام معلّقة حاليًا. أحسنتِ! ✨"
+            : "You have no pending tasks. Great work! ✨"}
+        </div>
+      `;
+    } else {
+      let reason;
+
+      if (isOverdue(nextTask)) {
+        reason = language === "ar"
+          ? "هذه المهمة متأخرة، لذلك نقترح مراجعتها أولًا."
+          : "This task is overdue, so reviewing it first is recommended.";
+      } else if (daysUntil(nextTask.due) === 0) {
+        reason = language === "ar"
+          ? "موعد تسليمها اليوم."
+          : "Its deadline is today.";
+      } else if (daysUntil(nextTask.due) === 1) {
+        reason = language === "ar"
+          ? "موعد تسليمها غدًا."
+          : "Its deadline is tomorrow.";
+      } else if (nextTask.priority === "high") {
+        reason = language === "ar"
+          ? "تم اختيارها لأن أهميتها مرتفعة."
+          : "Selected because it has high priority.";
+      } else {
+        reason = language === "ar"
+          ? "تم اختيارها بناءً على الأولوية وموعد التسليم."
+          : "Selected based on priority and deadline.";
+      }
+
+      nextAction.innerHTML = `
+        <div class="next-action-content">
+          <span class="next-action-label">
+            ${language === "ar" ? "المهمة المقترحة" : "Suggested task"}
+          </span>
+
+          <h4>${escapeHTML(nextTask.title)}</h4>
+
+          <p class="next-action-subject">
+            ${escapeHTML(nextTask.subject)} ·
+            ${escapeHTML(nextTask.type || "أخرى")}
+          </p>
+
+          <p class="next-action-reason">${reason}</p>
+
+          <div class="next-action-meta">
+            <span>
+              ${language === "ar" ? "التسليم:" : "Due:"}
+              ${formatDate(nextTask.due)}
+            </span>
+
+            <span>
+              ${language === "ar" ? "الوقت المتوقع:" : "Estimated:"}
+              ${Number(nextTask.estimatedMinutes) || 45}
+              ${language === "ar" ? "دقيقة" : "min"}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            class="secondary-btn"
+            data-go="tasks">
+            ${language === "ar" ? "عرض المهام" : "View tasks"} →
+          </button>
+        </div>
+      `;
+    }
+
+    // Encouragement based on actual task data
+    const total = state.tasks.length;
+    const completionRate = total
+      ? Math.round((completed.length / total) * 100)
+      : 0;
+
+    let encouragementMessage;
+
+    if (!total) {
+      encouragementMessage = language === "ar"
+        ? "ابدئي بإضافة أول مهمة، وخلي SchoolFlow يساعدك على ترتيب خطواتك. ✨"
+        : "Add your first task and let SchoolFlow help you organize your next steps. ✨";
+    } else if (!pending.length) {
+      encouragementMessage = language === "ar"
+        ? `إنجاز رائع! أكملتِ جميع مهامك المسجلة (${completed.length} مهام). خذي وقتًا مناسبًا للراحة والاحتفال بتقدمك.`
+        : `Excellent! You completed all ${completed.length} recorded tasks. Take a moment to appreciate your progress.`;
+    } else if (completionRate >= 75) {
+      encouragementMessage = language === "ar"
+        ? `وصلتِ إلى ${completionRate}% من إنجاز مهامك المسجلة. تقدم جميل، واصلي بخطوات متوازنة!`
+        : `You have completed ${completionRate}% of your recorded tasks. Great progress — keep moving at a balanced pace!`;
+    } else if (completed.length > 0) {
+      encouragementMessage = language === "ar"
+        ? `أنجزتِ ${completed.length} من أصل ${total} مهام. كل مهمة مكتملة خطوة للأمام، وابدئي بالخطوة التالية بهدوء.`
+        : `You have completed ${completed.length} out of ${total} tasks. Every completed task is progress. Take the next step calmly.`;
+    } else {
+      encouragementMessage = language === "ar"
+        ? "كل بداية تحتاج خطوة واحدة. اختاري مهمة مناسبة وابدئي بالجزء الأول منها. ✨"
+        : "Every beginning starts with one step. Choose a suitable task and begin with its first part. ✨";
+    }
+
+    encouragement.innerHTML = `
+      <p class="academic-encouragement-message">
+        ${encouragementMessage}
+      </p>
+
+      <div class="encouragement-progress">
+        <span>
+          ${language === "ar" ? "نسبة الإنجاز الحالية" : "Current completion"}
+        </span>
+        <strong>${completionRate}%</strong>
+      </div>
+    `;
+  }
+
+  // =====================================
   // DASHBOARD
   // =====================================
 
@@ -782,9 +1015,14 @@
         `).join("")
       : `<div class="empty-state">ما أضفتي جلسات مذاكرة بعد.</div>`;
 
-    const deadlines = sortedTasks(
-      state.tasks.filter(t => !t.completed)
-    ).slice(0, 3);
+    // Show the closest deadlines first
+    const deadlines = state.tasks
+      .filter(t => !t.completed)
+      .sort((a, b) =>
+        a.due.localeCompare(b.due) ||
+        priorityScore(b) - priorityScore(a)
+      )
+      .slice(0, 3);
 
     $("#deadlinePreview").innerHTML = deadlines.length
       ? deadlines.map(t => `
@@ -803,6 +1041,9 @@
 
     // Update planning engine
     renderPlanningOverview();
+
+    // Update Academic Insights
+    renderAcademicInsights();
   }
 
   // =====================================
