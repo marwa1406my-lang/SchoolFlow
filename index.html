@@ -16,7 +16,19 @@
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Tajawal:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="style.css">
-  <script src="script.js" defer></script>
+  <!-- Supabase Library -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<!-- Supabase Configuration -->
+<script>
+  window.supabaseClient = window.supabase.createClient(
+    "https://kjsqviaopxlfdcksowxf.supabase.co",
+    "sb_publishable_ZQBcIl8uZg_gC5NFMrdFhQ_YpZG6jmK"
+  );
+</script>
+
+<!-- SchoolFlow JavaScript -->
+<script src="script.js" defer></script>
 </head>
 
 <body>
