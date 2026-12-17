@@ -87,6 +87,9 @@
       window.schoolFlowAuth.user = session?.user || null;
       authScreen.hidden = true;
       appRoot.hidden = false;
+      if (session?.user) {
+        document.dispatchEvent(new CustomEvent("schoolflow:authenticated", { detail: session }));
+      }
     }
 
     function showAuth() {
@@ -145,6 +148,12 @@
     });
 
     setMode(false);
+
+    document.getElementById("schoolFlowLogoutBtn")?.addEventListener("click", async () => {
+      const { error } = await window.supabaseClient.auth.signOut();
+      if (error) showMessage("تعذر تسجيل الخروج: " + error.message);
+      else window.location.reload();
+    });
   });
 </script>
 
@@ -282,6 +291,8 @@
         <button class="primary-btn compact" id="quickAddBtn">
           ＋ <span>مهمة جديدة</span>
         </button>
+
+        <button class="icon-btn" id="schoolFlowLogoutBtn" type="button" title="تسجيل الخروج" aria-label="تسجيل الخروج">↪</button>
 
       </div>
 

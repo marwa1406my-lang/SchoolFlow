@@ -4,8 +4,19 @@
    Data is stored locally in this browser only.
 */
 
-(() => {
+(async () => {
   "use strict";
+
+  // Do not initialize a student's workspace until Supabase confirms a login.
+  await new Promise(resolve => {
+    document.addEventListener("schoolflow:authenticated", resolve, { once: true });
+  });
+
+  const authenticatedUser = window.schoolFlowAuth?.user;
+  if (!authenticatedUser?.id) return;
+  const SCHOOLFLOW_USER_ID = authenticatedUser.id;
+  let cloudSaveTimer = null;
+  let cloudSaveInProgress = false;
 
   // =====================================
   // SELECTORS AND CONSTANTS
@@ -190,7 +201,10 @@
   // =====================================
 
   try {
-    state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || seed();
+    state = JSON.parse(
+      localStorage.getItem(`${STORAGE_KEY}.${SCHOOLFLOW_USER_ID}`) ||
+      localStorage.getItem(STORAGE_KEY)
+    ) || seed();
   } catch (error) {
     console.warn("SchoolFlow data could not be loaded:", error);
     state = seed();
@@ -272,7 +286,7 @@
   });
 
   if (migrationNeeded) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    localStorage.setItem(`${STORAGE_KEY}.${SCHOOLFLOW_USER_ID}`, JSON.stringify(state));
   }
 
   // =====================================
@@ -340,20 +354,93 @@
   // STORAGE
   // =====================================
 
+  async function saveToSupabase() {
+    if (!window.supabaseClient || !SCHOOLFLOW_USER_ID) return;
+    if (cloudSaveInProgress) {
+      clearTimeout(cloudSaveTimer);
+      cloudSaveTimer = setTimeout(saveToSupabase, 700);
+      return;
+    }
+
+    cloudSaveInProgress = true;
+    try {
+      const { error } = await window.supabaseClient
+        .from("student_workspaces")
+        .upsert({
+          user_id: SCHOOLFLOW_USER_ID,
+          workspace: state,
+          updated_at: new Date().toISOString()
+        }, { onConflict: "user_id" });
+
+      if (error) throw error;
+      // The legacy shared cache has now been migrated into this account's workspace.
+      localStorage.removeItem(STORAGE_KEY);
+    } catch (error) {
+      console.error("SchoolFlow Supabase save failed:", error);
+      notify(language === "ar"
+        ? "تعذر الحفظ في قاعدة البيانات. تحققي من الاتصال وإعدادات Supabase."
+        : "Cloud save failed. Check your connection and Supabase settings.");
+    } finally {
+      cloudSaveInProgress = false;
+    }
+  }
+
   function save() {
     try {
       localStorage.setItem(
-        STORAGE_KEY,
+        `${STORAGE_KEY}.${SCHOOLFLOW_USER_ID}`,
         JSON.stringify(state)
       );
     } catch (error) {
-      console.error("SchoolFlow could not save data:", error);
+      console.warn("SchoolFlow local cache could not be updated:", error);
+    }
 
-      notify(
-        language === "ar"
-          ? "تعذر حفظ البيانات في المتصفح."
-          : "Could not save data in this browser."
-      );
+    clearTimeout(cloudSaveTimer);
+    cloudSaveTimer = setTimeout(saveToSupabase, 450);
+  }
+
+  async function loadWorkspace() {
+    const client = window.supabaseClient;
+    if (!client) throw new Error("Supabase client is not configured.");
+
+    const { data, error } = await client
+      .from("student_workspaces")
+      .select("workspace")
+      .eq("user_id", SCHOOLFLOW_USER_ID)
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (data?.workspace && typeof data.workspace === "object") {
+      const remote = data.workspace;
+      state = {
+        ...seed(),
+        ...remote,
+        tasks: Array.isArray(remote.tasks) ? remote.tasks : [],
+        sessions: Array.isArray(remote.sessions) ? remote.sessions : [],
+        adaptive: {
+          actualDurations: {},
+          dependencies: {},
+          lastPlan: [],
+          lastReminderDate: "",
+          ...(remote.adaptive && typeof remote.adaptive === "object" ? remote.adaptive : {})
+        }
+      };
+      state.tasks = state.tasks.map(task => ({
+        ...task,
+        estimatedMinutes: Number.isFinite(Number(task.estimatedMinutes))
+          ? Number(task.estimatedMinutes)
+          : defaultDuration(task.type),
+        completed: typeof task.completed === "boolean" ? task.completed : false,
+        priority: task.priority || "medium",
+        type: task.type || "أخرى",
+        due: task.due || today()
+      }));
+      localStorage.setItem(`${STORAGE_KEY}.${SCHOOLFLOW_USER_ID}`, JSON.stringify(state));
+      localStorage.removeItem(STORAGE_KEY);
+    } else {
+      // First login: migrate this browser's existing SchoolFlow data to this account.
+      await saveToSupabase();
     }
   }
 
@@ -2825,6 +2912,15 @@
       day: "numeric",
       month: "long"
     }).format(new Date());
+
+  try {
+    await loadWorkspace();
+  } catch (error) {
+    console.error("SchoolFlow could not load the Supabase workspace:", error);
+    notify(language === "ar"
+      ? "تعذر تحميل بيانات حسابك من Supabase. راجعي إعدادات الجدول والصلاحيات."
+      : "Could not load your Supabase workspace. Check table and access policies.");
+  }
 
   refreshSubjectControls();
 
