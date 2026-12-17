@@ -16,6 +16,28 @@
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Tajawal:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="style.css">
+
+  <style>
+    /* Supabase authentication screen */
+    #authScreen { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: #FAF8F2; font-family: 'Tajawal', sans-serif; }
+    #authScreen[hidden], #appRoot[hidden] { display: none !important; }
+    .auth-card { width: min(100%, 440px); padding: 34px; background: #fff; border: 1px solid #eee9df; border-radius: 24px; box-shadow: 0 18px 55px rgba(35, 48, 70, .08); }
+    .auth-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 28px; }
+    .auth-brand-mark { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 15px; background: #DCD6F7; color: #342b58; font: 700 25px Poppins, sans-serif; }
+    .auth-brand strong { display: block; color: #263247; font: 700 20px Poppins, sans-serif; direction: ltr; text-align: right; }
+    .auth-brand small { color: #8991a0; font: 11px Poppins, sans-serif; letter-spacing: 1px; }
+    .auth-card h1 { margin: 0 0 8px; color: #263247; font-size: 27px; }
+    .auth-description { margin: 0 0 24px; color: #788294; line-height: 1.8; }
+    .auth-field { display: block; margin: 16px 0; color: #3d4656; font-weight: 600; }
+    .auth-field input { display: block; width: 100%; box-sizing: border-box; margin-top: 8px; padding: 13px 14px; border: 1px solid #e4e5eb; border-radius: 12px; background: #fff; color: #263247; font: inherit; outline: none; }
+    .auth-field input:focus { border-color: #a99bdf; box-shadow: 0 0 0 3px rgba(169,155,223,.16); }
+    .auth-submit { width: 100%; border: 0; border-radius: 12px; padding: 14px; background: #6f63a8; color: #fff; font: 700 16px 'Tajawal', sans-serif; cursor: pointer; }
+    .auth-submit:disabled { opacity: .65; cursor: wait; }
+    .auth-switch { margin: 18px 0 0; text-align: center; color: #788294; }
+    .auth-switch button { border: 0; padding: 4px; background: transparent; color: #6f63a8; font: 700 15px 'Tajawal', sans-serif; cursor: pointer; }
+    #authMessage { min-height: 24px; margin: 12px 0 0; color: #a34d4d; line-height: 1.6; }
+    .auth-logout { margin-inline-start: 8px; }
+  </style>
   <!-- Supabase Library -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -27,13 +49,137 @@
   );
 </script>
 
+<!-- Authentication: email + password -->
+<script>
+  window.schoolFlowAuth = { session: null, user: null };
+  document.addEventListener("DOMContentLoaded", async () => {
+    const authScreen = document.getElementById("authScreen");
+    const appRoot = document.getElementById("appRoot");
+    const form = document.getElementById("authForm");
+    const title = document.getElementById("authTitle");
+    const description = document.getElementById("authDescription");
+    const submit = document.getElementById("authSubmit");
+    const switchText = document.getElementById("authSwitchText");
+    const switchButton = document.getElementById("authSwitchButton");
+    const message = document.getElementById("authMessage");
+    const passwordInput = document.getElementById("authPassword");
+    let isSignUp = false;
+
+    function showMessage(text, isError = true) {
+      message.textContent = text;
+      message.style.color = isError ? "#a34d4d" : "#39785d";
+    }
+
+    function setMode(signUp) {
+      isSignUp = signUp;
+      title.textContent = signUp ? "إنشاء حساب جديد" : "مرحبًا بعودتك!";
+      description.textContent = signUp
+        ? "أنشئي حسابك لحفظ مساحة SchoolFlow الخاصة بك."
+        : "سجّلي الدخول للوصول إلى مساحتك الدراسية.";
+      submit.textContent = signUp ? "إنشاء الحساب" : "تسجيل الدخول";
+      switchText.textContent = signUp ? "لديك حساب بالفعل؟" : "ما عندك حساب؟";
+      switchButton.textContent = signUp ? "تسجيل الدخول" : "إنشاء حساب";
+      showMessage("");
+    }
+
+    function showApp(session) {
+      window.schoolFlowAuth.session = session;
+      window.schoolFlowAuth.user = session?.user || null;
+      authScreen.hidden = true;
+      appRoot.hidden = false;
+    }
+
+    function showAuth() {
+      window.schoolFlowAuth.session = null;
+      window.schoolFlowAuth.user = null;
+      appRoot.hidden = true;
+      authScreen.hidden = false;
+    }
+
+    switchButton.addEventListener("click", () => setMode(!isSignUp));
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const email = document.getElementById("authEmail").value.trim();
+      const password = passwordInput.value;
+      if (!email || !password) return showMessage("أدخلي البريد الإلكتروني وكلمة المرور.");
+      if (password.length < 6) return showMessage("كلمة المرور لازم تكون 6 أحرف على الأقل.");
+
+      submit.disabled = true;
+      submit.textContent = isSignUp ? "جارٍ إنشاء الحساب..." : "جارٍ تسجيل الدخول...";
+      showMessage("");
+      try {
+        const result = isSignUp
+          ? await window.supabaseClient.auth.signUp({ email, password })
+          : await window.supabaseClient.auth.signInWithPassword({ email, password });
+        if (result.error) throw result.error;
+
+        if (isSignUp && !result.data.session) {
+          showMessage("تم إنشاء الحساب. تحققي من بريدك الإلكتروني لتأكيد الحساب، ثم سجّلي الدخول.", false);
+          setMode(false);
+          showMessage("تم إنشاء الحساب. تحققي من بريدك الإلكتروني لتأكيده، ثم سجّلي الدخول.", false);
+        } else if (result.data.session) {
+          showApp(result.data.session);
+        }
+      } catch (error) {
+        showMessage(error.message || "تعذر إكمال العملية. تأكدي من البيانات وحاولي مرة ثانية.");
+      } finally {
+        submit.disabled = false;
+        submit.textContent = isSignUp ? "إنشاء الحساب" : "تسجيل الدخول";
+      }
+    });
+
+    const { data, error } = await window.supabaseClient.auth.getSession();
+    if (error) {
+      showAuth();
+      showMessage("تعذر التحقق من الجلسة: " + error.message);
+    } else if (data.session) {
+      showApp(data.session);
+    } else {
+      showAuth();
+    }
+
+    window.supabaseClient.auth.onAuthStateChange((_event, session) => {
+      if (session) showApp(session);
+      else showAuth();
+    });
+
+    setMode(false);
+  });
+</script>
+
 <!-- SchoolFlow JavaScript -->
 <script src="script.js" defer></script>
 </head>
 
 <body>
 
-<div class="app-shell">
+<!-- LOGIN / SIGN-UP -->
+<section id="authScreen" hidden>
+  <div class="auth-card">
+    <div class="auth-brand">
+      <span class="auth-brand-mark">S</span>
+      <span><strong>SchoolFlow</strong><small>SMART SCHOOL ORGANIZER</small></span>
+    </div>
+    <h1 id="authTitle">مرحبًا بعودتك!</h1>
+    <p class="auth-description" id="authDescription">سجّلي الدخول للوصول إلى مساحتك الدراسية.</p>
+    <form id="authForm">
+      <label class="auth-field">البريد الإلكتروني
+        <input id="authEmail" type="email" autocomplete="email" required placeholder="name@example.com">
+      </label>
+      <label class="auth-field">كلمة المرور
+        <input id="authPassword" type="password" autocomplete="current-password" minlength="6" required placeholder="6 أحرف على الأقل">
+      </label>
+      <button class="auth-submit" id="authSubmit" type="submit">تسجيل الدخول</button>
+      <p id="authMessage" role="alert" aria-live="polite"></p>
+    </form>
+    <p class="auth-switch"><span id="authSwitchText">ما عندك حساب؟</span>
+      <button id="authSwitchButton" type="button">إنشاء حساب</button>
+    </p>
+  </div>
+</section>
+
+<div class="app-shell" id="appRoot" hidden>
 
   <!-- SIDEBAR -->
   <aside class="sidebar" id="sidebar">
